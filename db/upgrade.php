@@ -762,5 +762,39 @@ function xmldb_googlemeet_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026101191, 'googlemeet');
     }
 
+    if ($oldversion < 2026121000) {
+        // NIEAD/UFAC 3.0: central account mode (Meet API space, auto recording, co-hosts).
+        $table = new xmldb_table('googlemeet');
+        $fields = [
+            new xmldb_field('spacename', XMLDB_TYPE_CHAR, '100', null, null, null, null, 'attendanceenabled'),
+            new xmldb_field('meetingcode', XMLDB_TYPE_CHAR, '20', null, null, null, null, 'spacename'),
+            new xmldb_field('autorecord', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'meetingcode'),
+            new xmldb_field('syncparticipants', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'autorecord'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+
+        $table = new xmldb_table('googlemeet_members');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('googlemeetid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('email', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('role', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, 'attendee');
+        $table->add_field('membername', XMLDB_TYPE_CHAR, '255', null, null, null, null);
+        $table->add_field('timesynced', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('googlemeetidfk', XMLDB_KEY_FOREIGN, ['googlemeetid'], 'googlemeet', ['id']);
+        $table->add_key('useridfk', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
+        $table->add_index('googlemeetid_email', XMLDB_INDEX_UNIQUE, ['googlemeetid', 'email']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        upgrade_mod_savepoint(true, 2026121000, 'googlemeet');
+    }
+
     return true;
 }

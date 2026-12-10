@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_googlemeet';
-$plugin->release = '2.30.1';
-$plugin->version = 2026101201;
+$plugin->release = '3.0.0-dev (NIEAD/UFAC, based on 2.30.1)';
+$plugin->version = 2026121000;
 $plugin->requires = 2025041400; // Moodle 5.0 (Bootstrap 5 data-bs-* markup).
-$plugin->supported = [500, 501];
-$plugin->maturity = MATURITY_STABLE;
+$plugin->supported = [500, 503];
+$plugin->maturity = MATURITY_ALPHA;

@@ -524,15 +524,8 @@ class calendar_sync {
      * @return stdClass|null
      */
     public static function find_creator(string $email, int $preferuserid = 0): ?stdClass {
-        global $DB;
-        if ($email === '') {
-            return null;
-        }
-        $users = $DB->get_records('user', ['email' => $email, 'deleted' => 0, 'suspended' => 0], 'id ASC');
-        if (!$users) {
-            return null;
-        }
-        return $users[$preferuserid] ?? reset($users);
+        // NIEAD: also resolves the central account (no Moodle user) to the main admin.
+        return organiser::user_for_email($email, $preferuserid);
     }
 
     /**

@@ -196,6 +196,11 @@ function googlemeet_add_instance($googlemeet, $mform = null) {
         $googlemeet->days = json_decode($googlemeet->days, true);
     }
 
+    // NIEAD: participants pushed to Google while creating the room (central account mode).
+    if (!empty($googlemeet->pendingmembers)) {
+        \mod_googlemeet\local\meeting_service::save_members((int) $googlemeet->id, $googlemeet->pendingmembers);
+    }
+
     // Save holiday periods.
     googlemeet_save_holidays($googlemeet);
 
@@ -322,6 +327,7 @@ function googlemeet_delete_instance($id) {
     \mod_googlemeet\local\attendance\service::delete_for_activity((int)$id);
     $DB->delete_records('googlemeet_holidays', ['googlemeetid' => $id]);
     $DB->delete_records('googlemeet_cancelled', ['googlemeetid' => $id]);
+    $DB->delete_records('googlemeet_members', ['googlemeetid' => $id]);
 
     $DB->delete_records('googlemeet', ['id' => $id]);
 
@@ -1857,4 +1863,20 @@ function googlemeet_reset_userdata($data) {
         'error' => false,
     ];
     return $status;
+}
+
+/**
+ * Extra scopes requested when the admin connects the OAuth 2 system account (NIEAD central account).
+ *
+ * @param \core\oauth2\issuer $issuer
+ * @return string Space separated scopes.
+ */
+function mod_googlemeet_oauth2_system_scopes(\core\oauth2\issuer $issuer) {
+    if (get_config('googlemeet', 'mode') !== \mod_googlemeet\local\google\system_client::MODE_SYSTEM) {
+        return '';
+    }
+    if ((int) $issuer->get('id') !== (int) get_config('googlemeet', 'issuerid')) {
+        return '';
+    }
+    return \mod_googlemeet\local\google\system_client::scopes_string();
 }

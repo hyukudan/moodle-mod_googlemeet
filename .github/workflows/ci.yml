@@ -41,10 +41,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # version.php: requires Moodle 5.0, supported [500, 501]. PHP 8.2 is the minimum of both.
-        php: ['8.2', '8.4']
-        moodle-branch: ['MOODLE_500_STABLE', 'MOODLE_501_STABLE']
-        database: ['pgsql', 'mariadb']
+        # version.php: requires Moodle 5.0, supported [500, 503].
+        # Moodle 5.0-5.2: PHP 8.2-8.4; Moodle 5.3: PHP 8.3-8.4. NIEAD production runs 5.2.
+        include:
+          - { php: '8.2', moodle-branch: 'MOODLE_500_STABLE', database: 'pgsql' }
+          - { php: '8.4', moodle-branch: 'MOODLE_501_STABLE', database: 'pgsql' }
+          - { php: '8.2', moodle-branch: 'MOODLE_502_STABLE', database: 'mariadb' }
+          - { php: '8.4', moodle-branch: 'MOODLE_502_STABLE', database: 'pgsql' }
+          - { php: '8.3', moodle-branch: 'MOODLE_503_STABLE', database: 'pgsql' }
+          - { php: '8.4', moodle-branch: 'MOODLE_503_STABLE', database: 'mariadb' }
 
     steps:
       - name: Check out repository code
