@@ -236,7 +236,7 @@ class process_autosync extends \core\task\scheduled_task {
                 mtrace("  no creatoremail recorded for this activity.");
                 $identitymissing = true;
             } else {
-                $creator = $DB->get_record('user', ['email' => $creatoremail, 'deleted' => 0, 'suspended' => 0]);
+                $creator = \mod_googlemeet\local\organiser::user_for_email((string) $creatoremail);
                 if (!$creator) {
                     mtrace("  no active Moodle user with email {$creatoremail}.");
                     $identitymissing = true;

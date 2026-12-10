@@ -80,5 +80,15 @@ $tasks = [
         'day' => '*',
         'dayofweek' => '*',
         'month' => '*'
-    ]
+    ],
+    // NIEAD: safety net for attendees/co-hosts of upcoming rooms (enrolment events also queue it).
+    [
+        'classname' => 'mod_googlemeet\task\sync_participants',
+        'blocking' => 0,
+        'minute' => 'R',
+        'hour' => '*',
+        'day' => '*',
+        'dayofweek' => '*',
+        'month' => '*'
+    ],
 ];

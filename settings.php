@@ -25,6 +25,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+global $DB;
+
 // Track w2-calsync (OPS-04): admin page with autosync failures, stuck AI analyses and last syncs.
 if ($hassiteconfig) {
     $ADMIN->add('modsettings', new admin_externalpage(
@@ -58,6 +60,67 @@ if ($ADMIN->fulltree) {
         0,
         $options
     ));
+
+    // NIEAD/UFAC: central (system) Google account.
+    $settings->add(new admin_setting_heading('googlemeet/systemheading',
+        get_string('systemheading', 'googlemeet'),
+        get_string('systemheading_desc', 'googlemeet',
+            (new moodle_url('/admin/tool/oauth2/issuers.php'))->out(false))));
+
+    $settings->add(new admin_setting_configselect('googlemeet/mode',
+        get_string('mode', 'googlemeet'), get_string('mode_desc', 'googlemeet'), 'teacher', [
+            'teacher' => get_string('mode_teacher', 'googlemeet'),
+            'system' => get_string('mode_system', 'googlemeet'),
+        ]));
+
+    $settings->add(new admin_setting_configselect('googlemeet/accesstype',
+        get_string('accesstype', 'googlemeet'), get_string('accesstype_desc', 'googlemeet'), 'TRUSTED', [
+            'OPEN' => get_string('accesstype_open', 'googlemeet'),
+            'TRUSTED' => get_string('accesstype_trusted', 'googlemeet'),
+            'RESTRICTED' => get_string('accesstype_restricted', 'googlemeet'),
+        ]));
+
+    $settings->add(new admin_setting_configcheckbox('googlemeet/defaultautorecord',
+        get_string('defaultautorecord', 'googlemeet'), get_string('defaultautorecord_desc', 'googlemeet'), 1));
+
+    $settings->add(new admin_setting_configcheckbox('googlemeet/defaultsyncparticipants',
+        get_string('defaultsyncparticipants', 'googlemeet'), get_string('defaultsyncparticipants_desc', 'googlemeet'), 1));
+
+    $settings->add(new admin_setting_configcheckbox('googlemeet/sendinvites',
+        get_string('sendinvites', 'googlemeet'), get_string('sendinvites_desc', 'googlemeet'), 1));
+
+    if (!during_initial_install()) {
+        $rolemenu = [];
+        foreach (role_fix_names(get_all_roles(), context_system::instance(), ROLENAME_ORIGINAL) as $role) {
+            $rolemenu[$role->id] = $role->localname;
+        }
+        $defaultids = function(array $archetypes): array {
+            $ids = [];
+            foreach ($archetypes as $archetype) {
+                foreach (get_archetype_roles($archetype) as $role) {
+                    $ids[$role->id] = 1;
+                }
+            }
+            return $ids;
+        };
+        $settings->add(new admin_setting_configmultiselect('googlemeet/cohostroles',
+            get_string('cohostroles', 'googlemeet'), get_string('cohostroles_desc', 'googlemeet'),
+            $defaultids(['editingteacher', 'teacher']), $rolemenu));
+        $settings->add(new admin_setting_configmultiselect('googlemeet/attendeeroles',
+            get_string('attendeeroles', 'googlemeet'), get_string('attendeeroles_desc', 'googlemeet'),
+            $defaultids(['student']), $rolemenu));
+
+        $fieldmenu = ['' => get_string('googleemailfield_moodle', 'googlemeet')];
+        foreach ($DB->get_records('user_info_field', null, 'sortorder', 'id, shortname, name') as $field) {
+            $fieldmenu[$field->shortname] = format_string($field->name) . ' (' . $field->shortname . ')';
+        }
+        $settings->add(new admin_setting_configselect('googlemeet/googleemailfield',
+            get_string('googleemailfield', 'googlemeet'), get_string('googleemailfield_desc', 'googlemeet'),
+            '', $fieldmenu));
+    }
+
+    $settings->add(new admin_setting_configtext('googlemeet/cohostdomains',
+        get_string('cohostdomains', 'googlemeet'), get_string('cohostdomains_desc', 'googlemeet'), '', PARAM_RAW_TRIMMED));
 
     $settings->add(new admin_setting_configcheckbox(
         'googlemeet/multieventdateexpanded',

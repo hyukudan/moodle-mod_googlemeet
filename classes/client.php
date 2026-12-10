@@ -70,7 +70,16 @@ class client {
     const SCOPES = 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events';
 
     /**
-     * Scopes requested from Google.
+     * Whether the plugin runs with the central (system) Google account.
+     *
+     * @return bool
+     */
+    public static function is_system_mode(): bool {
+        return \mod_googlemeet\local\google\system_client::is_enabled();
+    }
+
+    /**
+     * Scopes requested from Google in teacher mode (the system account adds the Meet scopes).
      *
      * ANA-03: the Meet REST API read-only scope is only requested while real attendance is enabled
      * for the site, so sites that do not use it never ask teachers for it.
@@ -119,6 +128,12 @@ class client {
      */
     protected function get_user_oauth_client() {
         if ($this->client) {
+            return $this->client;
+        }
+
+        // NIEAD: in central account mode every request uses the connected system account.
+        if (self::is_system_mode()) {
+            $this->client = \mod_googlemeet\local\google\system_client::get_oauth_client();
             return $this->client;
         }
 
@@ -325,10 +340,14 @@ class client {
         $out .= html_writer::span($name);
         $out .= html_writer::span($username);
         $out .= html_writer::end_div();
-        $out .= html_writer::link($logouturl,
-            $OUTPUT->pix_icon('logout', '', 'googlemeet', ['class' => 'm-0']),
-            ['class' => 'btn btn-secondary btn-sm', 'title' => get_string('logout', 'googlemeet')]
-        );
+        if (!self::is_system_mode()) {
+            $out .= html_writer::link($logouturl,
+                $OUTPUT->pix_icon('logout', '', 'googlemeet', ['class' => 'm-0']),
+                ['class' => 'btn btn-secondary btn-sm', 'title' => get_string('logout', 'googlemeet')]
+            );
+        } else {
+            $out .= html_writer::span(get_string('centralaccount', 'googlemeet'), 'badge bg-info text-dark');
+        }
 
         $out .= html_writer::end_div();
 
@@ -415,6 +434,11 @@ class client {
     public function logout() {
         global $PAGE;
 
+        // NIEAD: never revoke the central account from an activity form.
+        if (self::is_system_mode()) {
+            return;
+        }
+
         if ($this->check_login()) {
             $url = new moodle_url($PAGE->url);
             $client = $this->get_user_oauth_client();
@@ -468,6 +492,12 @@ class client {
      */
     public function create_meeting_event($googlemeet) {
         global $USER;
+
+        // NIEAD: central account mode creates the space with the Meet API (auto recording,
+        // co-hosts) and invites the course participants.
+        if (self::is_system_mode()) {
+            return (new \mod_googlemeet\local\meeting_service())->create_for_instance($googlemeet);
+        }
 
         $calendarid = 'primary';
 

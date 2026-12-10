@@ -141,6 +141,11 @@ class fetch_attendance extends \core\task\scheduled_task {
         if ($email === '') {
             return null;
         }
+        // NIEAD: central account has no Moodle user.
+        if (\mod_googlemeet\local\google\system_client::is_enabled()
+                && \mod_googlemeet\local\google\system_client::is_central_email($email)) {
+            return \mod_googlemeet\local\organiser::user_for_email($email);
+        }
         $users = $DB->get_records_select('user', 'LOWER(email) = LOWER(:email) AND deleted = 0 AND suspended = 0',
             ['email' => $email], 'id', '*', 0, 2);
         return count($users) === 1 ? reset($users) : null;

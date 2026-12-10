@@ -335,6 +335,18 @@ class mod_googlemeet_mod_form extends moodleform_mod {
             $mform->addHelpButton('creatoremail', 'creatoremail', 'googlemeet');
         }
 
+        // NIEAD/UFAC: central account options (only meaningful when the room is created here).
+        if (client::is_system_mode() && empty($this->current->instance)) {
+            $mform->addElement('header', 'headercentral', get_string('systemheading', 'googlemeet'));
+            $mform->setExpanded('headercentral', true);
+            $mform->addElement('advcheckbox', 'autorecord', get_string('defaultautorecord', 'googlemeet'));
+            $mform->setDefault('autorecord', (int) get_config('googlemeet', 'defaultautorecord'));
+            $mform->addHelpButton('autorecord', 'autorecord', 'googlemeet');
+            $mform->addElement('advcheckbox', 'syncparticipants', get_string('defaultsyncparticipants', 'googlemeet'));
+            $mform->setDefault('syncparticipants', (int) get_config('googlemeet', 'defaultsyncparticipants'));
+            $mform->addHelpButton('syncparticipants', 'syncparticipants', 'googlemeet');
+        }
+
         $mform->addElement('header', 'headernotification', get_string('notification', 'googlemeet'));
         $mform->setExpanded('headernotification', false);
 

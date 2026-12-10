@@ -2,6 +2,7 @@
 *.archived
 *.wip.bak
 .superpowers/
-CLAUDE.md
-# Internal working notes are kept outside the repository.
-docs/
+# NIEAD: CLAUDE.md and docs/niead/ are versioned on purpose.
+docs/*
+!docs/niead/
+.env

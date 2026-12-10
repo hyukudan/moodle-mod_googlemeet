@@ -1,3 +1,9 @@
+> **Edição NIEAD/UFAC (3.0.0-dev).** Fork deste plugin com o **modo conta central**: uma conta
+> Google Workspace (de domínio próprio) organiza todas as salas, grava automaticamente, convida os
+> alunos do curso e torna professores e tutores coorganizadores. Moodle 5.0 a 5.3.
+> Veja [docs/niead/ARQUITETURA.md](docs/niead/ARQUITETURA.md),
+> [docs/niead/ROADMAP.md](docs/niead/ROADMAP.md) e [docs/niead/COMO-TRABALHAR.md](docs/niead/COMO-TRABALHAR.md).
+
 # Google Meet™ for Moodle
 
 Activity module that lets teachers schedule Google Meet rooms from Moodle, sync the meeting recordings

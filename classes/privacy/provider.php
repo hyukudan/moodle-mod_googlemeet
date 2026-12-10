@@ -73,6 +73,17 @@ class provider implements
         );
 
         $collection->add_database_table(
+            'googlemeet_members',
+            [
+                'googlemeetid' => 'privacy:metadata:googlemeet_members:googlemeetid',
+                'userid' => 'privacy:metadata:googlemeet_members:userid',
+                'email' => 'privacy:metadata:googlemeet_members:email',
+                'role' => 'privacy:metadata:googlemeet_members:role',
+            ],
+            'privacy:metadata:googlemeet_members'
+        );
+
+        $collection->add_database_table(
             'googlemeet_recording_subs',
             [
                 'googlemeetid' => 'privacy:metadata:googlemeet_recording_subs:googlemeetid',
@@ -281,6 +292,14 @@ class provider implements
         $contextlist->add_from_sql($sql, $params);
         \mod_googlemeet\local\attendance\privacy::add_contexts($contextlist, $userid);
 
+        // NIEAD: Google participants pushed by the central account.
+        $contextlist->add_from_sql("SELECT c.id
+                  FROM {context} c
+                  JOIN {course_modules} cm ON cm.id = c.instanceid AND c.contextlevel = :ctxlevel
+                  JOIN {modules} m ON m.id = cm.module AND m.name = 'googlemeet'
+                  JOIN {googlemeet_members} gmm ON gmm.googlemeetid = cm.instance
+                 WHERE gmm.userid = :memberuserid", ['ctxlevel' => CONTEXT_MODULE, 'memberuserid' => $userid]);
+
         return $contextlist;
     }
 
@@ -309,6 +328,14 @@ class provider implements
             'cmid' => $context->instanceid,
             'modulename' => 'googlemeet',
         ];
+
+        $userlist->add_from_sql('userid', $sql, $params);
+
+        $sql = "SELECT gmm.userid
+                  FROM {course_modules} cm
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modulename
+                  JOIN {googlemeet_members} gmm ON gmm.googlemeetid = cm.instance
+                 WHERE cm.id = :cmid";
 
         $userlist->add_from_sql('userid', $sql, $params);
 
@@ -575,6 +602,7 @@ class provider implements
             ]
         );
         $DB->delete_records('googlemeet_recording_subs', ['googlemeetid' => $cm->instance]);
+        $DB->delete_records('googlemeet_members', ['googlemeetid' => $cm->instance]);
         $DB->delete_records('googlemeet_practice_attempts', ['googlemeetid' => $cm->instance]);
         \mod_googlemeet\local\attendance\privacy::delete((int)$cm->instance);
 
@@ -632,6 +660,7 @@ class provider implements
                 ]
             );
             $DB->delete_records('googlemeet_recording_subs', ['googlemeetid' => $instanceid, 'userid' => $userid]);
+            $DB->delete_records('googlemeet_members', ['googlemeetid' => $instanceid, 'userid' => $userid]);
             $DB->delete_records('googlemeet_practice_attempts', ['googlemeetid' => $instanceid, 'userid' => $userid]);
             \mod_googlemeet\local\attendance\privacy::delete((int)$instanceid, [(int)$userid]);
             $DB->delete_records_select(
@@ -723,6 +752,7 @@ class provider implements
 
         $select = "googlemeetid = :googlemeetid AND userid $usersql";
         $DB->delete_records_select('googlemeet_recording_subs', $select, $params);
+        $DB->delete_records_select('googlemeet_members', $select, $params);
         $DB->delete_records_select('googlemeet_practice_attempts', $select, $params);
         \mod_googlemeet\local\attendance\privacy::delete((int)$cm->instance, $userlist->get_userids());
 
