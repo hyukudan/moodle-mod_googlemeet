@@ -121,6 +121,11 @@ final class report_builder_test extends \advanced_testcase {
 
         $this->assertEquals([$r1, $r2], array_keys($data['recordings']));
         $this->assertEquals(3, $data['totalstudents']);
+        $page = $builder->build(0, false, $now, 1, 2);
+        $this->assertSame(3, $page['totalstudents']);
+        $this->assertEquals([$s3->id], array_keys($page['rows']));
+        $this->assertSame($data['recordingstats'], $page['recordingstats']);
+        $this->assertSame($data['inactivecount'], $page['inactivecount']);
         $this->assertArrayNotHasKey($teacher->id, $data['rows']);
 
         $row1 = $data['rows'][$s1->id];
@@ -190,5 +195,28 @@ final class report_builder_test extends \advanced_testcase {
         $this->assertTrue(has_capability('mod/googlemeet:viewreports', $context, $teacher));
         $this->assertTrue(has_capability('mod/googlemeet:viewreports', $context, $editingteacher));
         $this->assertTrue(has_capability('mod/googlemeet:viewreports', $context, $manager));
+    }
+
+    public function test_101_learners_are_paginated_once_and_exported_together(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course();
+        $meet = $gen->create_module('googlemeet', ['course' => $course->id, 'url' => 'https://meet.google.com/abc-defg-hij']);
+        $cm = get_coursemodule_from_instance('googlemeet', $meet->id, $course->id, false, MUST_EXIST);
+        $builder = new report_builder($meet, $cm, \context_module::instance($cm->id));
+        for ($i = 1; $i <= 101; $i++) {
+            $gen->create_and_enrol($course, 'student');
+        }
+        $seen = [];
+        foreach ([50, 50, 1] as $page => $size) {
+            $part = $builder->build(0, false, null, $page, 50);
+            $this->assertCount($size, $part['rows']);
+            $seen += $part['rows'];
+        }
+        $this->assertCount(101, $seen);
+        $full = $builder->build();
+        $this->assertSame(array_keys($full['rows']), array_keys($seen));
+        $this->assertCount(101, report_builder::export_table($full, [])['rows']);
     }
 }

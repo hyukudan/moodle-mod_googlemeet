@@ -100,7 +100,7 @@ class report_page implements \renderable, \templatable {
         // Paginate rows (the full set is needed for the filters and the summary).
         $allrows = array_values($this->data['rows']);
         $perpage = (int)$this->filters['perpage'];
-        $rowsslice = $perpage > 0 ? array_slice($allrows, $this->filters['page'] * $perpage, $perpage) : $allrows;
+        $rowsslice = empty($this->data['paged']) && $perpage > 0 ? array_slice($allrows, $this->filters['page'] * $perpage, $perpage) : $allrows;
 
         $rows = [];
         foreach ($rowsslice as $row) {
@@ -140,12 +140,8 @@ class report_page implements \renderable, \templatable {
         }
 
         // Summary.
-        $inactive = 0;
-        $completedsum = 0;
-        foreach ($allrows as $row) {
-            $inactive += $row['inactive'] ? 1 : 0;
-            $completedsum += $row['completed'];
-        }
+        $inactive = $this->data['inactivecount'] ?? count(array_filter($allrows, static fn($row) => $row['inactive']));
+        $completedsum = array_sum(array_column($this->data['recordingstats'], 'completed'));
         $avgpct = ($students && $totalrec) ? (int)round($completedsum * 100 / ($students * $totalrec)) : 0;
 
         // Most failed questions per recording.

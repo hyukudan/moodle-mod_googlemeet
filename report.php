@@ -30,7 +30,7 @@ require_once(__DIR__ . '/lib.php');
 $id = required_param('id', PARAM_INT);
 $groupid = optional_param('group', 0, PARAM_INT);
 $inactive = optional_param('inactive', 0, PARAM_BOOL);
-$page = optional_param('page', 0, PARAM_INT);
+$page = max(0, min(1000000, optional_param('page', 0, PARAM_INT)));
 $download = optional_param('download', '', PARAM_ALPHA);
 
 $cm = get_coursemodule_from_id('googlemeet', $id, 0, false, MUST_EXIST);
@@ -67,7 +67,7 @@ $PAGE->set_heading($course->fullname);
 $PAGE->set_activity_record($googlemeet);
 $PAGE->activityheader->disable();
 
-$data = $builder->build($groupid, (bool)$inactive);
+$data = $builder->build($groupid, (bool)$inactive, null, $page, $download === '' ? $perpage : 0);
 $identityfields = $builder->get_identity_fields();
 
 if ($download !== '') {

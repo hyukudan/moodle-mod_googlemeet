@@ -110,7 +110,7 @@ class report_builder {
      * @param int|null $now Reference time.
      * @return array ['recordings' => stdClass[], 'rows' => array[], 'recordingstats' => array, 'totalstudents' => int]
      */
-    public function build(int $groupid = 0, bool $inactiveonly = false, ?int $now = null): array {
+    public function build(int $groupid = 0, bool $inactiveonly = false, ?int $now = null, int $page = 0, int $perpage = 0): array {
         global $DB;
 
         $now = $now ?? time();
@@ -119,24 +119,64 @@ class report_builder {
 
         $progress = [];
         $lastaccess = [];
+        $cutoff = $now - self::INACTIVE_DAYS * DAYSECS;
+        $recordingstats = array_fill_keys(array_keys($recordings), ['opened' => 0, 'completed' => 0]);
         if ($recordings && $students) {
             [$rinsql, $rparams] = $DB->get_in_or_equal(array_keys($recordings), SQL_PARAMS_NAMED, 'rec');
-            [$uinsql, $uparams] = $DB->get_in_or_equal(array_keys($students), SQL_PARAMS_NAMED, 'usr');
-            $rs = $DB->get_recordset_select('googlemeet_recording_progress',
-                "recordingid {$rinsql} AND userid {$uinsql}", $rparams + $uparams, '',
-                'id, recordingid, userid, watchedseconds, completed, timemodified');
-            foreach ($rs as $row) {
-                $progress[(int)$row->userid][(int)$row->recordingid] = $row;
-                $lastaccess[(int)$row->userid] = max($lastaccess[(int)$row->userid] ?? 0, (int)$row->timemodified);
+            foreach (array_chunk(array_keys($students), 500) as $ids) {
+                [$uinsql, $uparams] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'usr');
+                $lastaccess += $DB->get_records_sql_menu(
+                    "SELECT userid, MAX(timemodified) FROM {googlemeet_recording_progress}
+                      WHERE recordingid $rinsql AND userid $uinsql GROUP BY userid", $rparams + $uparams);
+                $attempts = $DB->get_records_sql_menu(
+                    "SELECT userid, MAX(timecreated) FROM {googlemeet_practice_attempts}
+                      WHERE googlemeetid = :meet AND userid $uinsql GROUP BY userid",
+                    ['meet' => $this->googlemeet->id] + $uparams);
+                foreach ($attempts as $userid => $time) {
+                    $lastaccess[$userid] = max((int)($lastaccess[$userid] ?? 0), (int)$time);
+                }
             }
-            $rs->close();
-
-            $sql = "SELECT userid, MAX(timecreated) AS lasttime
-                      FROM {googlemeet_practice_attempts}
-                     WHERE googlemeetid = :googlemeetid AND userid {$uinsql}
-                  GROUP BY userid";
-            foreach ($DB->get_records_sql($sql, ['googlemeetid' => $this->googlemeet->id] + $uparams) as $row) {
-                $lastaccess[(int)$row->userid] = max($lastaccess[(int)$row->userid] ?? 0, (int)$row->lasttime);
+        }
+        $inactivecount = 0;
+        foreach ($students as $userid => $student) {
+            if (($lastaccess[$userid] ?? 0) < $cutoff) {
+                $inactivecount++;
+            } else if ($inactiveonly) {
+                unset($students[$userid]);
+            }
+        }
+        $total = count($students);
+        if ($recordings && $students && $perpage > 0) {
+            // The summary covers the whole filtered audience, but build cells only for the current page.
+            foreach (array_chunk(array_keys($students), 500) as $ids) {
+                [$uinsql, $uparams] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'usr');
+                $stats = $DB->get_records_sql(
+                    "SELECT recordingid, SUM(CASE WHEN completed = 1 OR watchedseconds > 0 THEN 1 ELSE 0 END) AS opened,
+                            SUM(CASE WHEN completed = 1 THEN 1 ELSE 0 END) AS completed
+                       FROM {googlemeet_recording_progress}
+                      WHERE recordingid $rinsql AND userid $uinsql GROUP BY recordingid", $rparams + $uparams);
+                foreach ($stats as $stat) {
+                    $recordingstats[$stat->recordingid]['opened'] += (int)$stat->opened;
+                    $recordingstats[$stat->recordingid]['completed'] += (int)$stat->completed;
+                }
+            }
+        }
+        if ($perpage > 0) {
+            $students = array_slice($students, max(0, $page) * $perpage, $perpage, true);
+        }
+        if ($recordings && $students) {
+            foreach (array_chunk(array_keys($students), 500) as $ids) {
+                [$uinsql, $uparams] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'usr');
+                $rs = $DB->get_recordset_select('googlemeet_recording_progress',
+                    "recordingid {$rinsql} AND userid {$uinsql}", $rparams + $uparams, '',
+                    'id, recordingid, userid, watchedseconds, completed, timemodified');
+                try {
+                    foreach ($rs as $row) {
+                        $progress[(int)$row->userid][(int)$row->recordingid] = $row;
+                    }
+                } finally {
+                    $rs->close();
+                }
             }
         }
 
@@ -145,15 +185,9 @@ class report_builder {
             $thresholds[(int)$recording->id] = googlemeet_recording_completion_threshold($recording->duration ?? '');
         }
 
-        $cutoff = $now - self::INACTIVE_DAYS * DAYSECS;
         $rows = [];
-        $recordingstats = [];
-        foreach ($recordings as $recording) {
-            $recordingstats[(int)$recording->id] = ['opened' => 0, 'completed' => 0];
-        }
-
         foreach ($students as $userid => $user) {
-            $last = $lastaccess[$userid] ?? 0;
+            $last = (int)($lastaccess[$userid] ?? 0);
             $inactive = $last < $cutoff;
             if ($inactiveonly && !$inactive) {
                 continue;
@@ -180,11 +214,15 @@ class report_builder {
                 ];
                 if ($opened) {
                     $openedcount++;
-                    $recordingstats[$recordingid]['opened']++;
+                    if (!$perpage) {
+                        $recordingstats[$recordingid]['opened']++;
+                    }
                 }
                 if ($completed) {
                     $completedcount++;
-                    $recordingstats[$recordingid]['completed']++;
+                    if (!$perpage) {
+                        $recordingstats[$recordingid]['completed']++;
+                    }
                 }
             }
             $rows[$userid] = [
@@ -201,7 +239,9 @@ class report_builder {
             'recordings' => $recordings,
             'rows' => $rows,
             'recordingstats' => $recordingstats,
-            'totalstudents' => count($rows),
+            'totalstudents' => $total,
+            'inactivecount' => $inactivecount,
+            'paged' => $perpage > 0,
         ];
     }
 
