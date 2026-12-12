@@ -1,0 +1,315 @@
+/* Classroom landing, aligned with the course overview. Recording hubs keep their own layout. */
+.googlemeet-classroom-page {
+    --classroom-ink: #182b49;
+    --classroom-muted: #586780;
+    --classroom-card: #fff;
+    --classroom-line: #dce4f0;
+    --classroom-soft: #edf3ff;
+    --classroom-primary: #203d63;
+}
+.googlemeet-classroom-page #page-content #region-main,
+.googlemeet-classroom-page #page-content #region-main > [role="main"] { background: transparent; padding: 0; border: 0; box-shadow: none; }
+.googlemeet-classroom-page .activity-header { background: transparent; padding: 0; }
+.googlemeet-student-classroom .secondary-navigation { display: none; }
+.googlemeet-classroom-subtitle { color: var(--classroom-muted); margin: 0 0 1.25rem; font-size: 1rem; }
+.googlemeet-classroom-page .googlemeet-classroom-hero {
+    grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr);
+    gap: 1.1rem; margin-bottom: 1.25rem; align-items: stretch;
+}
+.googlemeet-classroom-page .googlemeet-hero-main,
+.googlemeet-classroom-page .googlemeet-hero-continue {
+    border: 1px solid var(--classroom-line); border-radius: 18px; padding: 1.25rem;
+    background: var(--classroom-card); box-shadow: 0 6px 24px rgb(28 49 86 / 5%);
+    min-width: 0;
+}
+.googlemeet-classroom-page .googlemeet-hero-main {
+    position: relative; gap: .65rem; overflow: visible;
+    background: linear-gradient(135deg, var(--classroom-card) 50%, var(--classroom-soft));
+}
+.googlemeet-classroom-page .googlemeet-hero-kicker,
+.googlemeet-classroom-page .googlemeet-continue-label { font-size: .72rem; letter-spacing: .06em; color: var(--classroom-muted); }
+.googlemeet-classroom-page #page-content .googlemeet-hero-title { font-size: 1.45rem; color: var(--classroom-ink); font-weight: 750; margin: .2rem 0 0; }
+.googlemeet-classroom-page .googlemeet-hero-event {
+    display: grid; grid-template-columns: 70px minmax(0, 1fr); border: 0;
+    background: transparent; padding: .5rem 0 .25rem; gap: .2rem 1rem; margin: 0;
+}
+.googlemeet-date-tile {
+    grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px solid var(--classroom-line); background: var(--classroom-card); border-radius: 14px;
+    min-height: 82px; color: var(--classroom-ink); box-shadow: 0 3px 10px rgb(28 49 86 / 5%);
+}
+.googlemeet-date-tile strong { font-size: 1.9rem; line-height: 1.15; }
+.googlemeet-date-tile span { font-size: .75rem; font-weight: 700; margin-top: .2rem; }
+.googlemeet-classroom-page .googlemeet-hero-status {
+    position: absolute; top: 1.25rem; right: 1.25rem; background: var(--classroom-soft);
+    border: 1px solid var(--classroom-line); color: var(--classroom-primary); font-size: .7rem;
+    padding: .25rem .55rem; border-radius: 999px;
+}
+.googlemeet-classroom-page .googlemeet-hero-event-live .googlemeet-hero-status { color: #176341; background: #e5f6eb; }
+.googlemeet-classroom-page .googlemeet-hero-event-time { display: flex; flex-direction: column; gap: .35rem; color: var(--classroom-ink); }
+.googlemeet-classroom-page .googlemeet-hero-event-time > span:first-of-type { font-weight: 700; }
+.googlemeet-event-timezone { flex-basis: 100%; color: var(--classroom-muted); font-size: .8rem; }
+.googlemeet-classroom-page .googlemeet-hero-countdown { grid-column: 2; font-size: .8rem; color: var(--classroom-muted); white-space: normal; }
+.googlemeet-classroom-page .googlemeet-hero-nextclasses { font-size: .85rem; }
+.googlemeet-classroom-page .googlemeet-hero-room-entry { margin: 0; display: flex; flex-direction: column; align-items: stretch; }
+.googlemeet-classroom-page .googlemeet-room-cta { width: 100%; border-radius: 10px; padding: .75rem 1rem; font-weight: 650; text-align: center; white-space: normal; }
+.googlemeet-classroom-page .googlemeet-room-cta-disabled {
+    background: var(--classroom-soft); border: 1px solid var(--classroom-line);
+    color: var(--classroom-muted); opacity: 1; font-size: .85rem;
+}
+.googlemeet-classroom-page .googlemeet-room-note { font-size: .78rem; margin-top: .4rem; color: var(--classroom-muted); }
+.googlemeet-classroom-page .googlemeet-hero-addcalendar { position: relative; margin: 0; padding: 0; border: 0; align-self: flex-start; }
+.googlemeet-calendar-summary { color: var(--classroom-primary); font-size: .85rem; font-weight: 600; cursor: pointer; }
+.googlemeet-calendar-options { display: flex; flex-direction: column; gap: .6rem; padding: .8rem 0 .15rem; }
+.googlemeet-classroom-page .googlemeet-hero-schedule-link { font-size: .82rem; margin: 0; color: var(--classroom-primary); }
+.googlemeet-classroom-page .googlemeet-hero-continue { display: flex; flex-direction: column; gap: .65rem; }
+.googlemeet-continue-media {
+    display: flex; align-items: center; justify-content: center; position: relative; aspect-ratio: 2.9; min-height: 0; overflow: hidden;
+    border-radius: 12px; background: linear-gradient(140deg, #203d63, #355e83); color: #fff !important;
+    text-decoration: none !important;
+}
+.googlemeet-media-play { display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid currentColor; border-radius: 50%; padding-left: 3px; }
+.googlemeet-media-duration { position: absolute; bottom: .5rem; right: .7rem; font-size: .7rem; z-index: 2; background: rgb(9 25 45 / 80%); border-radius: 4px; padding: .15rem .3rem; }
+.googlemeet-classroom-page .googlemeet-continue-title { font-size: 1.08rem; margin: 0; line-height: 1.4; color: var(--classroom-ink); }
+.googlemeet-classroom-page .googlemeet-continue-title a { color: inherit; }
+.googlemeet-classroom-page .googlemeet-continue-meta { color: var(--classroom-muted); font-size: .78rem; }
+.googlemeet-classroom-page .googlemeet-continue-summary { font-size: .85rem; line-height: 1.55; color: var(--classroom-muted); margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.googlemeet-classroom-page .googlemeet-continue-cta { align-self: flex-start; margin-top: .2rem; background: transparent; border: 0; color: #2155a5; padding: .1rem 0; box-shadow: none; font-weight: 700; }
+.googlemeet-continue-hidden { color: #765217; background: #fff4da; padding: .2rem .5rem; border-radius: 6px; font-size: .72rem; align-self: flex-start; }
+.googlemeet-recordings-pending-icon { display: grid; place-items: center; width: 58px; height: 58px; background: var(--classroom-soft); border-radius: 16px; margin: .5rem 0; color: var(--classroom-primary); }
+.googlemeet-recordings-pending-icon .icon { width: 25px; height: 25px; margin: 0; }
+.googlemeet-classroom-page .googlemeet-schedule-section,
+.googlemeet-classroom-information { border: 1px solid var(--classroom-line); border-radius: 14px; background: var(--classroom-card); margin: 0 0 1rem; overflow: hidden; }
+.googlemeet-classroom-page .googlemeet-schedule-summary,
+.googlemeet-classroom-information > summary { padding: .9rem 1.15rem; color: var(--classroom-ink); font-size: .9rem; font-weight: 600; cursor: pointer; }
+.googlemeet-classroom-information-body { padding: 0 1.15rem 1rem; color: var(--classroom-muted); font-size: .9rem; }
+.googlemeet-classroom-information-body > :last-child { margin-bottom: 0; }
+.googlemeet-classroom-page .googlemeet-recordings-container { padding: 0; border: 0; background: transparent; box-shadow: none; margin-top: 1.75rem; }
+.googlemeet-classroom-page .googlemeet-section-title { color: var(--classroom-ink); font-weight: 750; }
+.googlemeet-classroom-page .googlemeet-recording-listitem,
+.googlemeet-classroom-page .googlemeet-recording-card { border-radius: 14px; border-color: var(--classroom-line); background: var(--classroom-card); box-shadow: none; }
+.googlemeet-classroom-page .googlemeet-recording-listitem {
+    padding: .75rem; display: grid; grid-template-columns: 152px minmax(0, 1fr) auto;
+    grid-template-areas: "preview main actions" "preview progress actions";
+    gap: .2rem 1rem; align-items: center; box-shadow: 0 2px 8px rgb(28 49 86 / 3%);
+}
+.googlemeet-classroom-page .googlemeet-listitem-preview {
+    grid-area: preview; width: 152px; height: 94px; min-height: 0; display: flex; position: relative;
+    align-items: center; justify-content: center; border-radius: 10px; overflow: hidden;
+    padding: 0; background: #203d63; color: #fff; text-decoration: none;
+}
+.googlemeet-classroom-page .googlemeet-listitem-preview .googlemeet-media-play { width: 38px; height: 38px; font-size: .8rem; }
+.googlemeet-classroom-page .googlemeet-listitem-main { grid-area: main; }
+.googlemeet-classroom-page .googlemeet-listitem-progress { grid-area: progress; align-items: flex-start; min-width: 0; max-width: none; font-size: .72rem; }
+.googlemeet-classroom-page .googlemeet-listitem-actions { grid-area: actions; flex-direction: column; align-items: stretch; gap: .35rem; }
+.googlemeet-classroom-page .googlemeet-listitem-title { font-weight: 700; color: var(--classroom-ink); }
+.googlemeet-classroom-page .googlemeet-listitem-summary { -webkit-line-clamp: 1; font-size: .82rem; line-height: 1.5; }
+.googlemeet-classroom-page .googlemeet-recordings-filterbar { padding: 0; border: 0; background: transparent; }
+.googlemeet-classroom-page .googlemeet-no-recordings { background: var(--classroom-card); border: 1px dashed var(--classroom-line); border-radius: 18px; padding: 2rem 1.25rem; }
+.googlemeet-classroom-page .googlemeet-no-recordings p { color: var(--classroom-muted); }
+.googlemeet-classroom-page .googlemeet-recording-hidden { border-style: dashed; opacity: 1; }
+.googlemeet-classroom-page a:focus-visible,
+.googlemeet-classroom-page summary:focus-visible { outline: 3px solid #6d9ae0; outline-offset: 3px; }
+@media (max-width: 767.98px) {
+    .googlemeet-classroom-page .googlemeet-classroom-hero { grid-template-columns: 1fr; gap: 1rem; }
+    .googlemeet-classroom-page .googlemeet-hero-main,
+    .googlemeet-classroom-page .googlemeet-hero-continue { padding: 1.15rem; border-radius: 16px; }
+    .googlemeet-classroom-page #page-content .googlemeet-hero-title { font-size: 1.4rem; padding-right: 1rem; }
+    .googlemeet-classroom-page .googlemeet-hero-event { grid-template-columns: 62px minmax(0, 1fr); gap: .4rem .75rem; }
+    .googlemeet-date-tile { min-height: 75px; }
+    .googlemeet-date-tile strong { font-size: 1.6rem; }
+    .googlemeet-classroom-page .googlemeet-hero-status { top: 1rem; right: 1rem; }
+    .googlemeet-classroom-page .googlemeet-recordings-controls { flex-wrap: wrap; }
+    .googlemeet-classroom-page .googlemeet-recording-listitem {
+        grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "preview main" "progress progress" "actions actions";
+        gap: .6rem .75rem; padding: .75rem;
+    }
+    .googlemeet-classroom-page .googlemeet-listitem-preview { width: 96px; height: 80px; align-self: start; }
+    .googlemeet-classroom-page .googlemeet-listitem-actions { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+    .googlemeet-classroom-page .googlemeet-listitem-title a.recording-name-text { white-space: normal; }
+    .googlemeet-classroom-page .googlemeet-listitem-preview .googlemeet-media-play { width: 30px; height: 30px; font-size: .65rem; }
+    .googlemeet-classroom-page .googlemeet-hero-tools { gap: .6rem; }
+    .googlemeet-classroom-page .googlemeet-hero-tools > * { flex: 1 1 auto; }
+    .googlemeet-classroom-page .googlemeet-hero-heading-row { padding-right: 0; }
+    .googlemeet-classroom-page .googlemeet-hero-status { position: static; grid-column: 2; justify-self: start; grid-row: 1; margin-bottom: .3rem; }
+    .googlemeet-classroom-page .googlemeet-hero-event-time { grid-column: 2; }
+    .googlemeet-classroom-page .googlemeet-hero-countdown { grid-column: 2; }
+    .googlemeet-date-tile { grid-row: 1 / 4; }
+    .googlemeet-classroom-page #page-content .googlemeet-hero-title { font-size: 1.25rem; }
+    .googlemeet-classroom-page .googlemeet-event-date { font-size: .85rem; }
+    .googlemeet-classroom-page .googlemeet-calendar-options { max-width: calc(100vw - 5rem); }
+
+}
+[data-bs-theme="dark"] .googlemeet-classroom-page,
+html[nighteyeplgn="active"] .googlemeet-classroom-page,
+.theme-dark.googlemeet-classroom-page {
+    --classroom-ink: #e0e9fa; --classroom-muted: #aebcd1; --classroom-card: #202938;
+    --classroom-line: #384861; --classroom-soft: #283c57; --classroom-primary: #a9c9ff;
+}
+
+/* Composition of the approved reference: photographic covers and compact actions. */
+.googlemeet-classroom-page .googlemeet-hero-heading-row { display: flex; align-items: center; gap: .75rem; padding-right: 5.5rem; }
+.googlemeet-classroom-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--classroom-soft); color: #245bb8; flex-shrink: 0; }
+.googlemeet-classroom-page .googlemeet-hero-footer { margin-top: auto; padding-top: .65rem; display: flex; flex-direction: column; gap: .75rem; }
+.googlemeet-classroom-page .googlemeet-hero-tools { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.googlemeet-classroom-page .googlemeet-hero-tools .googlemeet-hero-schedule-link,
+.googlemeet-classroom-page .googlemeet-calendar-summary { border: 1px solid var(--classroom-line); border-radius: 8px; padding: .45rem .65rem; background: var(--classroom-card); font-size: .78rem; line-height: 1.35; }
+.googlemeet-classroom-page .googlemeet-calendar-options { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 5; width: 290px; background: var(--classroom-card); border: 1px solid var(--classroom-line); border-radius: 10px; padding: .8rem; box-shadow: 0 8px 24px rgb(28 49 86 / 12%); }
+.googlemeet-classroom-page .googlemeet-event-date,
+.googlemeet-classroom-page .googlemeet-event-hours { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+.googlemeet-classroom-page .googlemeet-event-date svg,
+.googlemeet-classroom-page .googlemeet-event-hours svg { flex-shrink: 0; color: var(--classroom-muted); }
+.googlemeet-classroom-page .googlemeet-event-hours strong { font-size: 1rem; }
+.googlemeet-classroom-page .googlemeet-event-hours small { font-size: .75rem; color: var(--classroom-muted); }
+.googlemeet-classroom-page .googlemeet-event-timezone { padding-left: 1.55rem; font-size: .75rem; }
+.googlemeet-classroom-page .googlemeet-hero-countdown { padding-left: 1.55rem; font-size: .73rem; font-weight: 500; }
+.googlemeet-classroom-page .googlemeet-schedule-section { max-width: none; }
+.googlemeet-lesson-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+.googlemeet-classroom-page .googlemeet-continue-media::after,
+.googlemeet-classroom-page .googlemeet-listitem-preview::after,
+.googlemeet-classroom-page .googlemeet-card-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, rgb(15 46 77 / 76%), rgb(16 51 83 / 57%)); pointer-events: none; }
+.googlemeet-classroom-page .googlemeet-media-play { position: relative; z-index: 1; background: rgb(255 255 255 / 7%); box-shadow: 0 2px 8px rgb(0 0 0 / 10%); }
+.googlemeet-preview-duration { position: absolute; bottom: .35rem; right: .4rem; z-index: 2; background: rgb(9 25 45 / 80%); padding: .05rem .25rem; border-radius: 3px; font-size: .65rem; font-weight: 600; }
+.googlemeet-summary-label { display: inline-flex; align-items: center; gap: .3rem; align-self: flex-start; color: #176341; background: #e5f6eb; border-radius: 6px; padding: .22rem .45rem; font-size: .72rem; }
+.googlemeet-classroom-page .googlemeet-listitem-meta { font-size: .73rem; gap: .3rem .5rem; }
+.googlemeet-classroom-page .googlemeet-listitem-summary { font-size: .78rem; margin-bottom: 0; line-height: 1.45; }
+.googlemeet-classroom-page .googlemeet-listitem-progress.googlemeet-teacher-stats { max-width: none; margin: 0; }
+.googlemeet-classroom-page .googlemeet-listitem-title .googlemeet-card-aibadge { font-size: .65rem; }
+.googlemeet-classroom-page .googlemeet-recordings-filterbar input[type="search"],
+.googlemeet-classroom-page .googlemeet-recordings-filterbar .form-select { border-color: var(--classroom-line); border-radius: 9px; background-color: var(--classroom-card); }
+.googlemeet-classroom-page .googlemeet-sort-label-full { display: none; }
+.googlemeet-classroom-page .googlemeet-sort-label-short { display: inline; }
+
+.googlemeet-classroom-page .googlemeet-ai-topic-tag { font-size: .65rem; padding: .13rem .45rem; background: var(--classroom-soft); border-color: var(--classroom-line); }
+.googlemeet-classroom-page .googlemeet-card-media .googlemeet-card-play,
+.googlemeet-classroom-page .googlemeet-card-media .googlemeet-card-date,
+.googlemeet-classroom-page .googlemeet-card-media .googlemeet-card-badges,
+.googlemeet-classroom-page .googlemeet-card-media .googlemeet-card-duration { z-index: 2; }
+
+@media (max-width:767.98px) {
+    .googlemeet-classroom-page .googlemeet-hero-heading-row { padding-right: 0; }
+    .googlemeet-classroom-page .googlemeet-calendar-options { position: static; width: auto; margin-top: .4rem; box-shadow: none; }
+}
+
+/* The filter controls form one surface, using the same chips and spacing as the course. */
+.googlemeet-classroom-page #page-content .googlemeet-recordings-filterbar {
+    display: flex; flex-direction: column; align-items: stretch; gap: 0;
+    border: 1px solid var(--classroom-line); border-radius: 16px;
+    background: var(--classroom-card); padding: 1rem;
+    box-shadow: 0 3px 14px rgb(28 49 86 / 3%);
+}
+.googlemeet-classroom-page #page-content .googlemeet-filterbar-search {
+    display: flex; width: 100%; flex: 0 0 auto; max-width: none; position: relative;
+}
+.googlemeet-search-icon { position: absolute; top: 50%; left: 1rem; transform: translateY(-50%); color: var(--classroom-muted); pointer-events: none; }
+.googlemeet-classroom-page #page-content #googlemeet-rq {
+    width: 100%; height: 46px; padding: .65rem 1rem .65rem 2.9rem; border: 1px solid transparent;
+    border-radius: 11px; background: var(--classroom-soft); color: var(--classroom-ink);
+    font-size: .88rem; box-shadow: none;
+}
+.googlemeet-classroom-page #page-content #googlemeet-rq:focus {
+    border-color: #86a9de; box-shadow: 0 0 0 3px rgb(109 154 224 / 16%);
+}
+.googlemeet-classroom-page #page-content .googlemeet-filters-panel { display: block; flex: 0 0 auto; width: 100%; }
+.googlemeet-classroom-page #page-content .googlemeet-filters-body {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; align-items: start;
+    border-top: 1px solid var(--classroom-line); padding-top: .85rem; margin-top: .85rem;
+}
+.googlemeet-classroom-page #page-content .googlemeet-filters-group {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    gap: .35rem; min-width: 0;
+}
+.googlemeet-classroom-page #page-content .googlemeet-filters-label {
+    font-size: .66rem; line-height: 1.5; letter-spacing: .045em; text-transform: uppercase;
+    color: var(--classroom-muted); font-weight: 650; margin: 0;
+}
+.googlemeet-classroom-page #page-content .googlemeet-filters-group .form-select {
+    width: 100%; max-width: none; min-height: 43px; font-size: .82rem;
+    color: var(--classroom-ink); border-radius: 10px; background-color: var(--classroom-soft);
+    border: 1px solid var(--classroom-line); padding-left: .8rem;
+}
+.googlemeet-classroom-page #page-content .googlemeet-sort-toggle,
+.googlemeet-classroom-page #page-content .googlemeet-view-toggle {
+    display: flex; padding: 4px; gap: 4px; background: var(--classroom-soft); border-radius: 10px;
+}
+.googlemeet-classroom-page #page-content .googlemeet-sort-toggle .btn,
+.googlemeet-classroom-page #page-content .googlemeet-view-toggle .btn {
+    flex: 1 1 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    min-height: 35px; padding: .35rem .55rem; border: 0; border-radius: 7px;
+    background: transparent; color: var(--classroom-muted); box-shadow: none; font-size: .78rem; font-weight: 600;
+}
+.googlemeet-classroom-page #page-content .googlemeet-sort-toggle .btn-primary,
+.googlemeet-classroom-page #page-content .googlemeet-view-toggle .btn-primary {
+    background: #203d63; color: #fff; box-shadow: 0 2px 5px rgb(28 49 86 / 12%);
+}
+.googlemeet-classroom-page #page-content .googlemeet-filters-clear { align-self: flex-end; margin-top: .65rem; font-size: .78rem; }
+.googlemeet-classroom-page #page-content .googlemeet-continue-cta {
+    display: inline-flex; align-items: center; gap: .4rem; color: #2155a5; background: transparent;
+    border: 0; padding: .2rem 0; box-shadow: none; font-size: .85rem; font-weight: 650;
+}
+.googlemeet-classroom-page #page-content .googlemeet-continue-cta::after { content: "→"; }
+.googlemeet-classroom-page #googlemeet_recordings_table,
+.googlemeet-classroom-page #googlemeet-schedule { scroll-margin-top: 6rem; }
+/* Native details remain keyboard accessible; the header mirrors other course cards. */
+.googlemeet-classroom-page #page-content .googlemeet-schedule-summary,
+.googlemeet-classroom-page #page-content .googlemeet-classroom-information > summary {
+    display: flex; align-items: center; gap: .85rem; list-style: none; padding: 1rem 1.15rem;
+    border: 0; background: var(--classroom-card); transition: background .15s ease;
+}
+.googlemeet-classroom-page .googlemeet-schedule-summary::-webkit-details-marker,
+.googlemeet-classroom-information > summary::-webkit-details-marker { display: none; }
+.googlemeet-disclosure-icon {
+    display: grid; place-items: center; width: 43px; height: 43px; border-radius: 12px;
+    color: var(--classroom-primary); background: var(--classroom-soft); flex-shrink: 0;
+}
+.googlemeet-disclosure-copy { display: flex; flex-direction: column; gap: .15rem; flex: 1; min-width: 0; }
+.googlemeet-disclosure-copy strong { color: var(--classroom-ink); font-size: .92rem; font-weight: 700; }
+.googlemeet-disclosure-copy > span { font-size: .78rem; font-weight: 400; color: var(--classroom-muted); }
+.googlemeet-disclosure-chevron { color: var(--classroom-muted); transition: transform .2s ease; flex-shrink: 0; }
+.googlemeet-classroom-page #page-content details[open] > .googlemeet-schedule-summary,
+.googlemeet-classroom-page #page-content .googlemeet-classroom-information[open] > summary {
+    background: linear-gradient(110deg, var(--classroom-card), var(--classroom-soft)); border-bottom: 1px solid var(--classroom-line);
+}
+.googlemeet-classroom-page details[open] > summary .googlemeet-disclosure-chevron { transform: rotate(180deg); }
+.googlemeet-classroom-page #page-content .googlemeet-schedule-summary:hover,
+.googlemeet-classroom-page #page-content .googlemeet-classroom-information > summary:hover { background: var(--classroom-soft); }
+.googlemeet-classroom-page .googlemeet-schedule-list { padding: .5rem 1.15rem; }
+.googlemeet-classroom-page .googlemeet-schedule-row { padding: .8rem; background: var(--classroom-soft); border: 0; border-radius: 9px; margin: .4rem 0; }
+.googlemeet-classroom-page .googlemeet-schedule-note { padding: .5rem 1.15rem 1rem; font-size: .8rem; }
+.googlemeet-classroom-page .googlemeet-classroom-information-body { padding: 1rem 1.15rem; }
+@media (max-width:767.98px) {
+    .googlemeet-classroom-page .googlemeet-hero-footer { margin-top: .5rem; }
+    .googlemeet-classroom-page .googlemeet-listitem-summary { -webkit-line-clamp: 2; }
+    .googlemeet-disclosure-copy > span { font-size: .73rem; }
+    .googlemeet-disclosure-icon { width: 37px; height: 37px; border-radius: 10px; }
+}
+@media (max-width:575.98px) {
+    .googlemeet-classroom-page #page-content .googlemeet-recordings-filterbar { padding: .8rem; }
+    .googlemeet-classroom-page #page-content .googlemeet-filters-body { grid-template-columns: 1fr; gap: .85rem; }
+    .googlemeet-classroom-page #page-content .googlemeet-filters-summary {
+        display: flex; align-items: center; gap: .5rem; margin-top: .7rem; padding: .35rem 0;
+        border: 0; color: var(--classroom-primary); background: transparent; box-shadow: none; font-size: .8rem;
+    }
+}
+@media (prefers-reduced-motion:reduce) { .googlemeet-disclosure-chevron { transition: none; } }
+
+/* Upcoming sessions use the same date tiles and surfaces as the classroom cards. */
+.googlemeet-classroom-page .googlemeet-hero-nextclasses { border: 0; padding: 0; margin: 1.25rem 0; }
+.googlemeet-classroom-page .googlemeet-hero-nextclasses-title { font-size: .69rem; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; color: var(--classroom-muted); margin-bottom: .65rem; }
+.googlemeet-classroom-page .googlemeet-hero-nextclasses-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; list-style: none; padding: 0; margin: 0; }
+.googlemeet-classroom-page .googlemeet-hero-nextclass-row { position: relative; display: grid; grid-template-columns: 45px minmax(0,1fr) auto; align-items: center; gap: .75rem; padding: .85rem; border: 1px solid var(--classroom-line); border-radius: 12px; background: var(--classroom-card); box-shadow: 0 3px 10px rgb(28 49 86 / 3%); min-width: 0; }
+.googlemeet-classroom-page .googlemeet-hero-nextclass-row span + span::before { content: none; }
+.googlemeet-nextclass-date { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 57px; background: var(--classroom-soft); border-radius: 9px; color: var(--classroom-ink); }
+.googlemeet-nextclass-date strong { font-size: 1.35rem; font-weight: 750; line-height: 1.2; }
+.googlemeet-nextclass-date > span { font-size: .6rem; font-weight: 700; margin-top: .15rem; }
+.googlemeet-nextclass-body { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.googlemeet-nextclass-weekday { font-size: .85rem; color: var(--classroom-ink); }
+.googlemeet-nextclass-hours { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; white-space: nowrap; color: var(--classroom-muted); }
+.googlemeet-nextclass-hours svg { flex-shrink: 0; }
+.googlemeet-nextclass-duration { font-size: .67rem; color: var(--classroom-muted); padding: .2rem .45rem; background: var(--classroom-soft); border-radius: 99px; }
+@media (max-width:575.98px) {
+    .googlemeet-classroom-page .googlemeet-hero-nextclasses-list { grid-template-columns: 1fr; gap: .55rem; }
+    .googlemeet-classroom-page .googlemeet-hero-nextclass-row { padding: .65rem .8rem; grid-template-columns: 45px minmax(0,1fr) auto; }
+    .googlemeet-nextclass-body { padding-bottom: 0; }
+    .googlemeet-nextclass-duration { position: static; justify-self: end; font-size: .67rem; padding: .2rem .45rem; background: var(--classroom-soft); border-radius: 99px; }
+}

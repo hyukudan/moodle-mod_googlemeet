@@ -23,14 +23,21 @@
   </div>
 
   <header class="googlemeet-hub-heading googlemeet-hub-titlebar">
-    <h3 class="googlemeet-hub-title">
-      <span class="recording-name-text" title="{{originalname}}" data-originalname="{{originalname}}">{{name}}</span>
+    <div class="googlemeet-hub-heading-row">
+      <div class="googlemeet-hub-heading-main">
+        <div class="googlemeet-hub-eyebrow">{{# str }} hub_recorded_lesson, mod_googlemeet {{/ str }}</div>
+        <h3 class="googlemeet-hub-title"><span class="recording-name-text" title="{{originalname}}" data-originalname="{{originalname}}">{{name}}</span></h3>
+      </div>
       {{#caneditrecording}}
-        <button type="button" class="recordingeditname googlemeet-edit-btn googlemeet-button-reset ms-1" data-id="{{recordingid}}" title="{{# str }} edit {{/ str }}" aria-label="{{# str }} edit {{/ str }}">
-          {{# pix }} i/edit, core {{/ pix }}
-        </button>
+      <details class="googlemeet-hub-manage">
+        <summary>{{# str }} hub_manage_lesson, mod_googlemeet {{/ str }} <span aria-hidden="true">⌄</span></summary>
+        <div class="googlemeet-hub-manage-menu">
+          <button type="button" class="recordingeditname googlemeet-button-reset" data-id="{{recordingid}}">{{# str }} recording_rename, mod_googlemeet {{/ str }}</button>
+          <button type="button" class="recordinghowhide googlemeet-button-reset" data-id="{{recordingid}}" data-label-hide="{{# str }} recording_hide_from_students_button, mod_googlemeet {{/ str }}" data-label-show="{{# str }} recording_show_to_students_button, mod_googlemeet {{/ str }}">{{visibilitybuttonlabel}}</button>
+        </div>
+      </details>
       {{/caneditrecording}}
-    </h3>
+    </div>
     {{#hassubtitle}}<div class="googlemeet-hub-subtitle">{{subtitle}}</div>{{/hassubtitle}}
     <div class="googlemeet-hub-meta">
       {{#datelabel}}<time datetime="{{datetimeiso}}">{{datelabel}}</time>{{/datelabel}}
@@ -53,7 +60,7 @@
             <p>{{# str }} player_help_body, mod_googlemeet {{/ str }}</p>
           </details>
         </div>
-        <div class="visually-hidden" data-region="seek-feedback" aria-live="polite"></div>
+        <div class="googlemeet-seek-feedback" data-region="seek-feedback" role="status" aria-live="polite"></div>
         {{#hasresume}}
         <div class="googlemeet-resume-bar mb-3" data-region="resume-bar">
           <button type="button" class="btn btn-primary btn-sm googlemeet-resume-button" data-seek-seconds="{{resumeseconds}}"><span aria-hidden="true">&#9654;</span> {{resumelabel}}</button>
@@ -126,16 +133,10 @@
         {{#progresscompleted}}{{# str }} recording_progress_completed, mod_googlemeet {{/ str }}{{/progresscompleted}}
         {{^progresscompleted}}{{# str }} recording_mark_viewed, mod_googlemeet {{/ str }}{{/progresscompleted}}
       </button>
-      {{#caneditrecording}}
-      <div class="googlemeet-hub-secondary-actions">
-          <button type="button" class="btn btn-outline-secondary btn-sm recordinghowhide" data-id="{{recordingid}}" data-label-hide="{{# str }} recording_hide_from_students_button, mod_googlemeet {{/ str }}" data-label-show="{{# str }} recording_show_to_students_button, mod_googlemeet {{/ str }}">
-            {{visibilitybuttonlabel}}
-          </button>
-      </div>
-      {{/caneditrecording}}
     </div>
   </div>
 
+  <section class="googlemeet-hub-study" aria-label="{{# str }} hub_study_heading, mod_googlemeet {{/ str }}">
   <div class="googlemeet-hub-tabs-wrap">
   <ul class="nav nav-tabs googlemeet-hub-tabs" role="tablist" aria-label="{{# str }} hub_tabs_aria, mod_googlemeet {{/ str }}">
     <li class="nav-item" role="presentation">
@@ -182,20 +183,21 @@
       {{> mod_googlemeet/ai_review_hub }}
       {{#hasanalysis}}
         <div class="googlemeet-study-toolbar">
+          <span class="googlemeet-hub-eyebrow">{{# str }} hub_study_kicker, mod_googlemeet {{/ str }}</span>
           <span class="googlemeet-ai-origin">{{# str }} hub_ai_generated_note, mod_googlemeet {{/ str }}</span>
           <button type="button" class="btn btn-outline-secondary btn-sm googlemeet-print-summary d-none">{{# str }} hub_print_summary, mod_googlemeet {{/ str }}</button>
         </div>
         <div class="googlemeet-study-layout">
           <div class="googlemeet-study-main">
         <section class="googlemeet-ai-section googlemeet-ai-summary" aria-labelledby="googlemeet-hub-summary-title">
-          <h4 id="googlemeet-hub-summary-title" class="googlemeet-hub-section-title">{{# str }} ai_summary, mod_googlemeet {{/ str }}</h4>
+          <h4 id="googlemeet-hub-summary-title" class="googlemeet-hub-section-title">{{# str }} hub_summary_heading, mod_googlemeet {{/ str }}</h4>
           <div class="googlemeet-ai-summary-body" id="googlemeet-ai-summary-body">{{{summary}}}</div>
           <button type="button" class="btn btn-link btn-sm px-0 googlemeet-readmore d-none" aria-expanded="false" aria-controls="googlemeet-ai-summary-body" data-label-more="{{# str }} hub_read_more, mod_googlemeet {{/ str }}" data-label-less="{{# str }} hub_read_less, mod_googlemeet {{/ str }}">{{# str }} hub_read_more, mod_googlemeet {{/ str }}</button>
         </section>
         {{#keypoints.0}}
         <section class="googlemeet-ai-section googlemeet-ai-keypoints" data-kp-hash="{{keypointshash}}" data-kp-state="{{keypointsstate}}" aria-labelledby="googlemeet-hub-keypoints-title">
           <div class="googlemeet-hub-section-head">
-            <h4 id="googlemeet-hub-keypoints-title" class="googlemeet-hub-section-title">{{# str }} ai_keypoints, mod_googlemeet {{/ str }} <span class="googlemeet-hub-section-count">{{keypointcount}}</span></h4>
+            <h4 id="googlemeet-hub-keypoints-title" class="googlemeet-hub-section-title">{{# str }} hub_keypoints_heading, mod_googlemeet {{/ str }} <span class="googlemeet-hub-section-count">{{keypointcount}}</span></h4>
             <span class="googlemeet-keypoints-progress d-none" aria-live="polite" data-template="{{# str }} hub_keypoints_reviewed, mod_googlemeet {{/ str }}"></span>
           </div>
           <p class="googlemeet-keypoints-hint d-none">{{# str }} hub_keypoints_hint, mod_googlemeet {{/ str }}</p>
@@ -437,18 +439,20 @@
     {{/hasnotes}}
   </div>
 
+  </section>
+
   {{#hasrecordingnav}}
     <nav class="googlemeet-hub-pager mt-4" aria-label="{{# str }} hub_lesson_nav_aria, mod_googlemeet {{/ str }}">
       {{#haspreviousrecording}}
         <a href="{{previousrecordingurl}}" class="googlemeet-hub-pager-link googlemeet-hub-pager-prev">
-          <span class="googlemeet-hub-pager-label"><span aria-hidden="true">&lsaquo;</span> {{# str }} hub_previous_lesson, mod_googlemeet {{/ str }}</span>
+          <span class="googlemeet-hub-pager-label"><span aria-hidden="true">&lsaquo;</span> {{# str }} hub_previous_lesson, mod_googlemeet {{/ str }} {{#previousrecordinghidden}}<span class="googlemeet-hub-hidden-badge">{{# str }} recording_hidden, mod_googlemeet {{/ str }}</span>{{/previousrecordinghidden}}</span>
           <span class="googlemeet-hub-pager-title">{{previousrecordingtitle}}</span>
           <span class="googlemeet-hub-pager-date">{{previousrecordingdate}}</span>
         </a>
       {{/haspreviousrecording}}
       {{#hasnextrecording}}
         <a href="{{nextrecordingurl}}" class="googlemeet-hub-pager-link googlemeet-hub-pager-next">
-          <span class="googlemeet-hub-pager-label">{{# str }} hub_next_lesson, mod_googlemeet {{/ str }} <span aria-hidden="true">&rsaquo;</span></span>
+          <span class="googlemeet-hub-pager-label">{{# str }} hub_next_lesson, mod_googlemeet {{/ str }} {{#nextrecordinghidden}}<span class="googlemeet-hub-hidden-badge">{{# str }} recording_hidden, mod_googlemeet {{/ str }}</span>{{/nextrecordinghidden}} <span aria-hidden="true">&rsaquo;</span></span>
           <span class="googlemeet-hub-pager-title">{{nextrecordingtitle}}</span>
           <span class="googlemeet-hub-pager-date">{{nextrecordingdate}}</span>
         </a>

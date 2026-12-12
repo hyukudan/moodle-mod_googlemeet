@@ -164,7 +164,7 @@ class list_aggregates {
             'id' => (int)$recording->id,
         ];
         $where = 'googlemeetid = :googlemeetid AND deleted = 0' . ($visibleonly ? ' AND visible = 1' : '');
-        $fields = 'id, googlemeetid, name, createdtime';
+        $fields = 'id, googlemeetid, name, createdtime, visible';
 
         $previous = $DB->get_records_select('googlemeet_recordings',
             "{$where} AND (createdtime < :created1 OR (createdtime = :created2 AND id < :id))",

@@ -98,6 +98,52 @@ final class ops_status_test extends \advanced_testcase {
     }
 
     /**
+     * An already imported recording closes only its own session, even on the final retry.
+     */
+    public function test_autosync_alerts_only_for_the_session_missing_its_recording(): void {
+        global $DB;
+        $this->resetAfterTest();
+        set_config('issuerid', 0, 'googlemeet');
+        set_config('maxsyncattempts', 3, 'googlemeet');
+        $creator = $this->getDataGenerator()->create_user();
+        $gm = $this->make_activity(['autosynchours' => 1, 'creatoremail' => $creator->email]);
+        $DB->delete_records('googlemeet_events', ['googlemeetid' => $gm->id]);
+        $now = time();
+        $firststart = $now - 8 * HOURSECS;
+        $secondstart = $now - 5 * HOURSECS;
+        $firstid = $this->add_event((int)$gm->id, ['eventdate' => $firststart, 'syncattempts' => 2]);
+        $this->add_event((int)$gm->id, ['eventdate' => $secondstart, 'syncattempts' => 2]);
+
+        $recording = [
+            'googlemeetid' => $gm->id, 'name' => 'Clase', 'duration' => '1:00:00',
+            'webviewlink' => '', 'visible' => 0, 'timemodified' => $now,
+        ];
+        $DB->insert_record('googlemeet_recordings', (object)($recording + [
+            'recordingid' => 'trashed', 'createdtime' => $firststart + 2 * HOURSECS, 'deleted' => 1,
+        ]));
+        $DB->insert_record('googlemeet_recordings', (object)($recording + [
+            'recordingid' => 'already-imported', 'createdtime' => $secondstart + 3 * HOURSECS, 'deleted' => 0,
+        ]));
+
+        $sink = $this->redirectMessages();
+        ob_start();
+        try {
+            (new process_autosync())->execute();
+        } finally {
+            $output = ob_get_clean();
+        }
+
+        $row = sync_log::latest((int)$gm->id, sync_log::KIND_AUTO);
+        $counts = json_decode($row->stats, true)['events'];
+        $this->assertSame(1, $counts['success']);
+        $this->assertSame(1, $counts['exhausted']);
+        $alerts = array_filter($sink->get_messages(), static fn($message) => $message->eventtype === 'autosyncfailed');
+        $this->assertCount(1, $alerts);
+        $this->assertStringContainsString("event #{$firstid}: no-recording alert sent", $output);
+        $this->assertFalse($DB->record_exists('googlemeet_events', ['googlemeetid' => $gm->id, 'autosynced' => 0]));
+    }
+
+    /**
      * Events table history: retrying and exhausted sessions; old failures fall out of the window.
      */
     public function test_autosync_problems_from_events(): void {

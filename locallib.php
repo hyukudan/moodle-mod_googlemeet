@@ -566,6 +566,10 @@ function googlemeet_get_classroom_hero_context($googlemeet, $cm, context_module 
             'nexteventtimeinfo' => $nextevent->timeinfo,
             'nexteventtimestamp' => $nextevent->timestamp,
             'nexteventduration' => $nextevent->durationformatted,
+            'nexteventday' => userdate($nextevent->timestamp, '%d'),
+            'nexteventlongdate' => ucfirst(userdate($nextevent->timestamp,
+                get_string('classroom_dateformat', 'googlemeet'))),
+            'nexteventmonth' => core_text::strtoupper(userdate($nextevent->timestamp, '%b')),
             'nexteventhascountdown' => empty($nextevent->islive),
             'countdownprefix' => $nextevent->countdownprefix ?? get_string('event_countdown_starts_in_prefix', 'googlemeet'),
             'countdownexpired' => $nextevent->countdownexpired ?? get_string('event_countdown_started', 'googlemeet'),
@@ -576,6 +580,11 @@ function googlemeet_get_classroom_hero_context($googlemeet, $cm, context_module 
     foreach (array_slice($upcomingevents, 1) as $event) {
         $nextclassevents[] = [
             'date' => $event->compactdate,
+            'datefull' => $event->startdate,
+            'isodatetime' => gmdate('c', $event->timestamp),
+            'day' => userdate($event->timestamp, '%d'),
+            'month' => core_text::strtoupper(userdate($event->timestamp, '%b')),
+            'weekday' => ucfirst(userdate($event->timestamp, '%A')),
             'starttime' => $event->starttime,
             'endtime' => $event->endtime,
             'duration' => $event->durationformatted,
@@ -605,6 +614,10 @@ function googlemeet_get_classroom_hero_context($googlemeet, $cm, context_module 
 
     return array_merge([
         'activityname' => format_string($googlemeet->name),
+        'classroomcoverurl' => \core_course\external\course_summary_exporter::get_course_image(
+            get_course($cm->course)) ?: '',
+        'timezonelabel' => get_string('classroom_timezone', 'googlemeet',
+            core_date::get_user_timezone($GLOBALS['USER'])),
         // UX-01: without upcoming sessions the hero collapses instead of leaving a tall empty card.
         'herocompact' => !$nextevent,
         'showheroprogress' => $isstudentview && $progresssummary['total'] > 0,
@@ -786,6 +799,8 @@ function googlemeet_get_continue_watching_context($googlemeet, $cm, context_modu
 
     return [
         'hascontinue' => true,
+        'continuehidden' => $caneditrecording && !$DB->get_field('googlemeet_recordings', 'visible',
+            ['id' => $recording->id]),
         'continueurl' => (new moodle_url('/mod/googlemeet/view.php',
             ['id' => $cm->id, 'recording' => $recording->id]))->out(false),
         'continuetitle' => format_string(googlemeet_get_lesson_titles($googlemeet, $caneditrecording)[$recording->id]['title']
@@ -1183,6 +1198,8 @@ function googlemeet_print_recordings($googlemeet, $cm, $context, $page = 0, $ord
     $html .= \mod_googlemeet\local\ai_review::render_bulk_banner($googlemeet, $cm, $context); // IA-04.
     $html .= $OUTPUT->render_from_template('mod_googlemeet/recordingstable', [
         'recordings' => $recordings,
+        'classroomcoverurl' => \core_course\external\course_summary_exporter::get_course_image(
+            get_course($cm->course)) ?: '',
         'hasrecordings' => !empty($recordings),
         'coursemoduleid' => $cm->id,
         'hascapability' => $hascapability,
@@ -1490,10 +1507,12 @@ function googlemeet_print_recording_hub($googlemeet, $cm, $context, $recording) 
         'backurl' => (new moodle_url('/mod/googlemeet/view.php', $backparams))->out(false),
         'hasrecordingnav' => !empty($previousrecording) || !empty($nextrecording),
         'haspreviousrecording' => !empty($previousrecording),
+        'previousrecordinghidden' => $previousrecording && empty($previousrecording->visible),
         'previousrecordingurl' => $previousrecording
             ? (new moodle_url('/mod/googlemeet/view.php', $previousparams))->out(false)
             : '',
         'hasnextrecording' => !empty($nextrecording),
+        'nextrecordinghidden' => $nextrecording && empty($nextrecording->visible),
         'nextrecordingurl' => $nextrecording
             ? (new moodle_url('/mod/googlemeet/view.php', $nextparams))->out(false)
             : '',

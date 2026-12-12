@@ -20,19 +20,25 @@
 <section class="googlemeet-classroom-hero{{#herocompact}} googlemeet-classroom-hero-compact{{/herocompact}}" aria-labelledby="googlemeet-classroom-hero-title">
   <div class="googlemeet-hero-main">
     {{! The activity name is already the page heading (Moodle activity header): the hero only names its role. }}
-    <h3 id="googlemeet-classroom-hero-title" class="googlemeet-hero-kicker googlemeet-hero-heading">{{# str }} classroom_kicker, mod_googlemeet {{/ str }}</h3>
+    <div class="googlemeet-hero-heading-row">
+      <span class="googlemeet-classroom-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="12" height="14" rx="2"/><path d="m15 10 6-4v12l-6-4z"/></svg></span>
+      <div>
+        <div class="googlemeet-hero-kicker">{{#hasnextevent}}{{# str }} classroom_next_class, mod_googlemeet {{/ str }}{{/hasnextevent}}{{^hasnextevent}}{{# str }} classroom_kicker, mod_googlemeet {{/ str }}{{/hasnextevent}}</div>
+        <h3 id="googlemeet-classroom-hero-title" class="googlemeet-hero-title">{{# str }} classroom_kicker, mod_googlemeet {{/ str }}</h3>
+      </div>
+    </div>
 
     {{#hasnextevent}}
       <div class="googlemeet-hero-event googlemeet-hero-event-{{nexteventstatus}}">
+        <span class="googlemeet-date-tile" aria-hidden="true"><strong>{{nexteventday}}</strong><span>{{nexteventmonth}}</span></span>
         <span class="googlemeet-badge googlemeet-hero-status">
           {{#nexteventislive}}<span class="googlemeet-pulse" aria-hidden="true"></span>{{/nexteventislive}}
           {{nexteventstatuslabel}}
         </span>
         <div class="googlemeet-hero-event-time">
-          {{#nexteventtoday}}<strong>{{# str }} today, mod_googlemeet {{/ str }}</strong>{{/nexteventtoday}}
-          {{^nexteventtoday}}{{nexteventdate}}{{/nexteventtoday}}
-          <span>{{nexteventstarttime}} - {{nexteventendtime}}</span>
-          <span>{{nexteventduration}}</span>
+          <span class="googlemeet-event-date"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>{{#nexteventlongdate}}{{nexteventlongdate}}{{/nexteventlongdate}}{{^nexteventlongdate}}{{nexteventdate}}{{/nexteventlongdate}}</span>
+          <span class="googlemeet-event-hours"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong>{{nexteventstarttime}}–{{nexteventendtime}}</strong><small>{{nexteventduration}}</small></span>
+          <small class="googlemeet-event-timezone">{{timezonelabel}}</small>
         </div>
         <div class="googlemeet-hero-countdown">
           {{#nexteventislive}}
@@ -45,33 +51,7 @@
       </div>
     {{/hasnextevent}}
 
-    {{#hasnextclassevents}}
-      <div class="googlemeet-hero-nextclasses">
-        <div class="googlemeet-hero-nextclasses-title">{{# str }} hero_next_classes, mod_googlemeet {{/ str }}</div>
-        <div class="googlemeet-hero-nextclasses-list">
-          {{#nextclassevents}}
-            <div class="googlemeet-hero-nextclass-row">
-              <span>{{date}}</span>
-              <span>{{starttime}}&ndash;{{endtime}}</span>
-              <span>{{duration}}</span>
-            </div>
-          {{/nextclassevents}}
-        </div>
-      </div>
-    {{/hasnextclassevents}}
 
-    {{#hasscheduleevents}}
-      <a href="#googlemeet-schedule" class="googlemeet-hero-schedule-link">{{# str }} hero_full_schedule_link, mod_googlemeet {{/ str }}</a>
-    {{/hasscheduleevents}}
-    {{#hascalendarlinks}}
-      <div class="googlemeet-hero-addcalendar">
-        <span class="googlemeet-hero-addcalendar-label">{{# str }} addtocalendar, mod_googlemeet {{/ str }}</span>
-        <a href="{{calendaricsurl}}" class="googlemeet-hero-addcalendar-link" download>{{# str }} addtocalendar_ics, mod_googlemeet {{/ str }}</a>
-        {{#hascalendargoogle}}
-          <a href="{{calendargoogleurl}}" class="googlemeet-hero-addcalendar-link" target="_blank" rel="noopener noreferrer">{{# str }} addtocalendar_google, mod_googlemeet {{/ str }}</a>
-        {{/hascalendargoogle}}
-      </div>
-    {{/hascalendarlinks}}
 
     {{^hasnextevent}}
       <div class="googlemeet-hero-empty">{{# str }} event_no_upcoming, mod_googlemeet {{/ str }}{{#hasrecordedcount}} <span aria-hidden="true">&middot;</span> {{recordedcountlabel}}{{/hasrecordedcount}}</div>
@@ -90,6 +70,7 @@
     {{/showheroprogress}}
     {{#practicecta}}{{> mod_googlemeet/practice_cta }}{{/practicecta}}
 
+    <div class="googlemeet-hero-footer">
     {{#hasroomcta}}
       <div class="googlemeet-room-entry googlemeet-hero-room-entry">
         {{#roomactive}}
@@ -103,17 +84,39 @@
         {{/roomactive}}
         {{#roomdisabled}}
           <span class="{{roomclasses}}" role="button" aria-disabled="true">
-            <span class="googlemeet-room-cta-label">{{roomlabel}}</span>
+            <span class="googlemeet-room-cta-label">{{# str }} classroom_access_before, mod_googlemeet {{/ str }}</span>
           </span>
         {{/roomdisabled}}
         {{#roomnote}}<span class="googlemeet-room-note">{{roomnote}}</span>{{/roomnote}}
       </div>
     {{/hasroomcta}}
+    <div class="googlemeet-hero-tools">
+
+    {{#hascalendarlinks}}
+      <details class="googlemeet-hero-addcalendar">
+        <summary class="googlemeet-calendar-summary">{{# str }} addtocalendar, mod_googlemeet {{/ str }}</summary>
+        <div class="googlemeet-calendar-options">
+        <a href="{{calendaricsurl}}" class="googlemeet-hero-addcalendar-link" download>{{# str }} addtocalendar_ics, mod_googlemeet {{/ str }}</a>
+        {{#hascalendargoogle}}
+          <a href="{{calendargoogleurl}}" class="googlemeet-hero-addcalendar-link" target="_blank" rel="noopener noreferrer">{{# str }} addtocalendar_google, mod_googlemeet {{/ str }}</a>
+        {{/hascalendargoogle}}
+        </div>
+      </details>
+    {{/hascalendarlinks}}
+
+
+    {{#hasscheduleevents}}
+      <a href="#googlemeet-schedule" class="googlemeet-hero-schedule-link" data-open-googlemeet-schedule>{{# str }} hero_full_schedule_link, mod_googlemeet {{/ str }}</a>
+    {{/hasscheduleevents}}
+    </div>
+    </div>
   </div>
 
   <aside class="googlemeet-hero-continue" aria-labelledby="googlemeet-continue-title">
     {{#hascontinue}}
       <div class="googlemeet-continue-label">{{continuelabel}}</div>
+      <a href="{{continueurl}}" class="googlemeet-continue-media" aria-label="{{continuectalabel}}: {{continuetitle}}">{{#classroomcoverurl}}<img class="googlemeet-lesson-cover" src="{{classroomcoverurl}}" alt="" loading="lazy" decoding="async">{{/classroomcoverurl}}<span class="googlemeet-media-play" aria-hidden="true">▶</span><span class="googlemeet-media-duration">{{continueduration}}</span></a>
+      {{#continuehidden}}<span class="googlemeet-continue-hidden">{{# str }} classroom_hidden_recording, mod_googlemeet {{/ str }}</span>{{/continuehidden}}
       <h4 id="googlemeet-continue-title" class="googlemeet-continue-title">
         <a href="{{continueurl}}" title="{{continueoriginaltitle}}">{{continuetitle}}</a>
       </h4>
@@ -121,7 +124,8 @@
         <span>{{continuedate}}</span>
         <span>{{continueduration}}</span>
       </div>
-      {{#continuesummary}}<p class="googlemeet-continue-summary">{{continuesummary}}</p>{{/continuesummary}}
+      {{#continuesummary}}<span class="googlemeet-summary-label"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>{{# str }} classroom_summary_available, mod_googlemeet {{/ str }}</span>{{/continuesummary}}
+      {{^continueprogressunseen}}
       <div class="googlemeet-continue-progress" aria-label="{{continueprogressarialabel}}">
         <span class="googlemeet-progress-badge {{continueprogressbadgeclass}}">
           {{#continueprogresscompleted}}<span aria-hidden="true">&#10003;</span>{{/continueprogresscompleted}}
@@ -137,19 +141,50 @@
           </div>
         {{/continueshowprogressbar}}
       </div>
+      {{/continueprogressunseen}}
       <a href="{{continueurl}}" class="btn btn-primary btn-sm googlemeet-continue-cta">{{continuectalabel}}</a>
     {{/hascontinue}}
     {{^hascontinue}}
-      <div class="googlemeet-continue-label">{{# str }} continue_watching_label, mod_googlemeet {{/ str }}</div>
-      <h4 id="googlemeet-continue-title" class="googlemeet-continue-title">{{# str }} continue_watching_empty_title, mod_googlemeet {{/ str }}</h4>
-      <p class="googlemeet-continue-summary">{{# str }} continue_watching_empty, mod_googlemeet {{/ str }}</p>
+      <div class="googlemeet-continue-label">{{# str }} classroom_recordings_title, mod_googlemeet {{/ str }}</div>
+      <div class="googlemeet-recordings-pending-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="12" height="14" rx="2"/><path d="m15 10 6-4v12l-6-4z"/></svg></div>
+      <h4 id="googlemeet-continue-title" class="googlemeet-continue-title">{{# str }} classroom_recordings_pending, mod_googlemeet {{/ str }}</h4>
+      {{#hasrecordedcount}}
+      <p class="googlemeet-continue-summary">{{# str }} classroom_recordings_ready, mod_googlemeet {{/ str }}</p>
+      <a href="#googlemeet_recordings_table" class="btn btn-primary btn-sm googlemeet-continue-cta">{{# str }} classroom_browse_recordings, mod_googlemeet {{/ str }}</a>
+      {{/hasrecordedcount}}
+      {{^hasrecordedcount}}
+      <p class="googlemeet-continue-summary">{{# str }} classroom_recordings_after, mod_googlemeet {{/ str }}</p>
+      {{/hasrecordedcount}}
     {{/hascontinue}}
   </aside>
 </section>
 
+    {{#hasnextclassevents}}
+      <div class="googlemeet-hero-nextclasses">
+        <div class="googlemeet-hero-nextclasses-title">{{# str }} hero_next_classes, mod_googlemeet {{/ str }}</div>
+        <ul class="googlemeet-hero-nextclasses-list">
+          {{#nextclassevents}}
+            <li class="googlemeet-hero-nextclass-row">
+              <span class="googlemeet-nextclass-date" aria-hidden="true"><strong>{{day}}</strong><span>{{month}}</span></span>
+              <div class="googlemeet-nextclass-body">
+                <time class="visually-hidden" datetime="{{isodatetime}}">{{datefull}}</time>
+                <strong class="googlemeet-nextclass-weekday">{{weekday}}</strong>
+                <span class="googlemeet-nextclass-hours"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{starttime}}–{{endtime}}</span>
+              </div>
+              <span class="googlemeet-nextclass-duration">{{duration}}</span>
+            </li>
+          {{/nextclassevents}}
+        </ul>
+      </div>
+    {{/hasnextclassevents}}
+
 {{#hasscheduleevents}}
-  <details id="googlemeet-schedule" class="googlemeet-schedule-section" open>
-    <summary class="googlemeet-schedule-summary">{{# str }} schedule_title, mod_googlemeet {{/ str }}</summary>
+  <details id="googlemeet-schedule" class="googlemeet-schedule-section">
+    <summary class="googlemeet-schedule-summary">
+      <span class="googlemeet-disclosure-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18M8 15h3M14 15h2"/></svg></span>
+      <span class="googlemeet-disclosure-copy"><strong>{{# str }} schedule_title, mod_googlemeet {{/ str }}</strong><span>{{# str }} classroom_schedule_hint, mod_googlemeet {{/ str }}</span></span>
+      <svg class="googlemeet-disclosure-chevron" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="googlemeet-schedule-list">
       {{#scheduleevents}}
         <div class="googlemeet-schedule-row{{#iscancelled}} googlemeet-schedule-row-cancelled{{/iscancelled}}">
@@ -174,7 +209,10 @@
 {{/hasscheduleevents}}
 
 {{#js}}
-require(['mod_googlemeet/sync'], function(m) {
+require(['jquery', 'mod_googlemeet/sync'], function($, m) {
   m.init();
+  $('[data-open-googlemeet-schedule]').on('click', function() {
+    $('#googlemeet-schedule').prop('open', true);
+  });
 });
 {{/js}}

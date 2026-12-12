@@ -57,6 +57,7 @@ const stringRequests = [
     {key: 'chapter_timestamp_reference', component: COMPONENT},
     {key: 'chapter_transcript_highlighted', component: COMPONENT},
     {key: 'chapter_seek_announce', component: COMPONENT},
+    {key: 'chapter_seek_play', component: COMPONENT},
     {key: 'timestamp_seek_aria', component: COMPONENT},
     {key: 'chapter_link_copied', component: COMPONENT},
     {key: 'chapter_link_copy_manual', component: COMPONENT},
@@ -542,7 +543,8 @@ const getPlayerIframe = () => document.querySelector('#googlemeet-recording-hub 
 /**
  * Build a Drive /preview URL that starts at the given second.
  *
- * Drive's preview player honours `?t=<seconds>`; any existing query or hash is stripped first.
+ * Drive's preview player honours `?t=<seconds>&autoplay=1` after a chapter click.
+ * Any existing query or hash is stripped first.
  *
  * @param {string} base Embed URL.
  * @param {number} seconds Start offset.
@@ -550,7 +552,7 @@ const getPlayerIframe = () => document.querySelector('#googlemeet-recording-hub 
  */
 const buildSeekUrl = (base, seconds) => {
     const clean = String(base || '').split(/[?#]/)[0];
-    return seconds > 0 ? clean + '?t=' + seconds : clean;
+    return seconds > 0 ? clean + '?t=' + seconds + '&autoplay=1' : clean + '?autoplay=1';
 };
 
 /**
@@ -656,6 +658,28 @@ const rememberLastJump = seconds => {
 };
 
 /**
+ * Explain the pending Drive start and keep its external fallback at the same moment.
+ *
+ * @param {number} seconds Selected offset.
+ * @returns {void}
+ */
+const showDriveStart = seconds => {
+    $('[data-region="seek-feedback"]').text(
+        (strings.chapter_seek_play || '{$a}').replace('{$a}', formatSeconds(seconds))
+    );
+    const link = document.querySelector('#googlemeet-recording-hub .googlemeet-player-fallback-link');
+    if (link) {
+        const url = new URL(link.href);
+        if (seconds > 0) {
+            url.searchParams.set('t', String(seconds));
+        } else {
+            url.searchParams.delete('t');
+        }
+        link.href = url.toString();
+    }
+};
+
+/**
  * Seek the recording player to a second.
  *
  * A native <video> is seeked in place; the Drive /preview iframe is reloaded with `?t=<seconds>`.
@@ -695,9 +719,13 @@ const seekTo = (rawseconds, {scroll = true, announce = true, remember = true} = 
     }
 
     if (announce) {
-        $('[data-region="seek-feedback"]').text(
-            (strings.chapter_seek_announce || '{$a}').replace('{$a}', formatSeconds(seconds))
-        );
+        if (iframe) {
+            showDriveStart(seconds);
+        } else {
+            $('[data-region="seek-feedback"]').text(
+                (strings.chapter_seek_announce || '{$a}').replace('{$a}', formatSeconds(seconds))
+            );
+        }
     }
 
     return true;
@@ -757,6 +785,7 @@ const applyInitialStart = () => {
     const start = hub ? parseInt(hub.getAttribute('data-start-seconds'), 10) : 0;
     if (start > 0 && getPlayerIframe()) {
         markActiveChapter(start);
+        showDriveStart(start);
     }
 };
 

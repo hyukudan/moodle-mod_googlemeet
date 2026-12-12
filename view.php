@@ -123,6 +123,21 @@ if ($recording) {
     // activity landing page, not to every lesson. The lesson hub shows its own title.
     $PAGE->activityheader->set_description('');
     $PAGE->add_body_class('googlemeet-hub-page');
+    if (!has_capability('mod/googlemeet:editrecording', $context)) {
+        $PAGE->add_body_class('googlemeet-student-hub');
+    }
+    $PAGE->requires->css(new moodle_url('/mod/googlemeet/hub.css',
+        ['v' => filemtime(__DIR__ . '/hub.css')]));
+} else {
+    $PAGE->add_body_class('googlemeet-classroom-page');
+    if (!has_capability('mod/googlemeet:editrecording', $context)) {
+        $PAGE->add_body_class('googlemeet-student-classroom');
+    }
+    // The next-session card is the canonical schedule; keep any custom introduction
+    // available in an expandable section rather than repeating it above the classroom.
+    $PAGE->activityheader->set_description('');
+    $PAGE->requires->css(new moodle_url('/mod/googlemeet/classroom.css',
+        ['v' => filemtime(__DIR__ . '/classroom.css')]));
 }
 
 googlemeet_print_header($googlemeet, $cm, $course);
@@ -158,7 +173,13 @@ $herocontext = googlemeet_get_classroom_hero_context(
 // NOT-04: "Add to my calendar" (.ics export + Google Calendar link) in the live-class block.
 $herocontext = array_merge($herocontext,
     \mod_googlemeet\local\calendar_export::hero_context($googlemeet, (int)$cm->id, time()));
+echo html_writer::tag('p', get_string('classroom_subtitle', 'googlemeet'), ['class' => 'googlemeet-classroom-subtitle']);
 echo $OUTPUT->render_from_template('mod_googlemeet/hero', $herocontext);
+
+if (trim(strip_tags($googlemeet->intro))) {
+    echo $OUTPUT->render_from_template('mod_googlemeet/classroom_information',
+        ['introhtml' => format_module_intro('googlemeet', $googlemeet, $cm->id)]);
+}
 
 if (has_capability('mod/googlemeet:editrecording', $context)) {
     if ($googlemeet->eventid != null) {

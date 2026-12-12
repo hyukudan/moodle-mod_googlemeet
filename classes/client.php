@@ -548,27 +548,18 @@ class client {
             }
             $namefilter = '(' . implode(' or ', $conditions) . ')';
 
-            // If no folders found, try searching ALL of Drive (no parent filter).
-            if (empty($parents)) {
-                $recordingparams = [
-                    'q' => 'trashed = false and
-                            mimeType = "video/mp4" and
-                            "me" in owners and
-                            ' . $namefilter,
-                    'pageSize' => 100,
-                    'fields' => 'nextPageToken, files(id,name,permissionIds,createdTime,videoMediaMetadata,webViewLink)'
-                ];
-            } else {
-                $recordingparams = [
-                    'q' => '(' . $parents . ') and
-                            trashed = false and
-                            mimeType = "video/mp4" and
-                            "me" in owners and
-                            ' . $namefilter,
-                    'pageSize' => 1000,
-                    'fields' => 'nextPageToken, files(id,name,permissionIds,createdTime,videoMediaMetadata,webViewLink)'
-                ];
-            }
+            // Drive's parent filter is not recursive. New Meet sessions can live in
+            // "Google Meet/<recurring meeting>/", even while an older "Meet Recordings"
+            // folder still exists. Search the organiser's videos by meeting identity
+            // wherever they are stored; keep ownership, trash and activity guards.
+            $recordingparams = [
+                'q' => 'trashed = false and
+                        mimeType = "video/mp4" and
+                        "me" in owners and
+                        ' . $namefilter,
+                'pageSize' => 1000,
+                'fields' => 'nextPageToken, files(id,name,permissionIds,createdTime,videoMediaMetadata,webViewLink)'
+            ];
 
             $recordings = $this->list_all_pages($service, $recordingparams);
 

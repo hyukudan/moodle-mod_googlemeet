@@ -180,7 +180,7 @@ $string['room_enter_soon'] = 'Entrar a la clase en directo';
 $string['room_enter_soon_countdown'] = 'Entrar a la clase en directo';
 $string['room_enter_teacher'] = 'Preparar la clase en directo · Entrar';
 $string['room_next_class'] = 'Próxima clase: {$a}';
-$string['room_teacher_note'] = 'Disponible para el profesorado para preparar la clase en directo.';
+$string['room_teacher_note'] = 'Puedes entrar antes para preparar la clase. El botón del alumnado se habilita 30 minutos antes del inicio.';
 
 $string['recordings_count'] = '{$a} grabación(es)';
 $string['recording_watch'] = 'Ver grabación';
@@ -933,3 +933,33 @@ $string['attendance_unlink_title'] = 'Deshacer el emparejamiento de «{$a}» con
 $string['attendance_unlinked'] = 'El participante ya no está emparejado con ningún alumno y seguirá sin emparejar en las próximas lecturas.';
 $string['attendance_matchedby_unlinked'] = 'desvinculado por un profesor';
 $string['attendance_relink_organiser'] = 'La asistencia no se podrá leer hasta que el organizador de la sala ({$a}) vuelva a vincular su cuenta de Google desde esta actividad.';
+
+// Classroom overview and course entry.
+$string['classroom_next_class'] = 'Próxima clase';
+$string['classroom_open'] = 'Ir al aula';
+$string['classroom_browse_recordings'] = 'Ver grabaciones';
+$string['classroom_hidden_count'] = '{$a} ocultas al alumnado';
+$string['classroom_timezone'] = 'Horario: {$a}';
+$string['classroom_recordings_after'] = 'Las grabaciones aparecerán aquí después de las clases.';
+$string['classroom_subtitle'] = 'Sigue tus clases y repasa a tu ritmo.';
+$string['classroom_information'] = 'Información adicional del aula';
+$string['classroom_access_before'] = 'El acceso se abrirá 30 minutos antes de la clase';
+$string['classroom_hidden_recording'] = 'Oculta al alumnado';
+$string['classroom_recordings_title'] = 'Clases grabadas';
+$string['classroom_recordings_pending'] = 'Tus clases, también para repasar';
+$string['classroom_recordings_ready'] = 'Consulta las grabaciones y vuelve a los temas que quieras repasar.';
+$string['classroom_dateformat'] = '%A, %d de %B';
+$string['classroom_summary_available'] = 'Resumen disponible';
+$string['classroom_filter_topic'] = 'Tema';
+$string['classroom_schedule_hint'] = 'Consulta las próximas sesiones y sus horarios';
+$string['classroom_information_hint'] = 'Indicaciones y enlaces del equipo docente';
+
+// Recording hub presentation.
+$string['hub_recorded_lesson'] = 'Clase grabada';
+$string['hub_manage_lesson'] = 'Gestionar clase';
+$string['hub_study_heading'] = 'Repaso de la clase';
+$string['hub_study_kicker'] = 'Tu repaso, en un vistazo';
+$string['hub_summary_heading'] = 'Lo que hemos trabajado';
+$string['hub_keypoints_heading'] = 'Quédate con estas ideas';
+
+$string['chapter_seek_play'] = 'Momento seleccionado: {$a}. Si el vídeo no comienza automáticamente, pulsa ▶ para reproducir desde ese punto.';

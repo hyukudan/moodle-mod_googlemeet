@@ -188,7 +188,7 @@ $string['room_enter_soon'] = 'Join the live class';
 $string['room_enter_soon_countdown'] = 'Join the live class';
 $string['room_enter_teacher'] = 'Prepare the live class · Join';
 $string['room_next_class'] = 'Next class: {$a}';
-$string['room_teacher_note'] = 'Available to teaching staff to prepare the live class.';
+$string['room_teacher_note'] = 'You can join early to prepare the class. The student join button becomes available 30 minutes before the start.';
 $string['url'] = '';
 $string['url_failed'] = 'A valid Google Meet URL is required';
 $string['url_help'] = 'E.g. https://meet.google.com/aaa-aaaa-aaa';
@@ -928,3 +928,33 @@ $string['attendance_unlink_title'] = 'Undo the match of "{$a}" with this student
 $string['attendance_unlinked'] = 'The participant is no longer matched to a student and will stay unmatched on later reads.';
 $string['attendance_matchedby_unlinked'] = 'unlinked by a teacher';
 $string['attendance_relink_organiser'] = 'Attendance cannot be read until the organiser of the room ({$a}) links their Google account again from this activity.';
+
+// Classroom overview and course entry.
+$string['classroom_next_class'] = 'Next class';
+$string['classroom_open'] = 'Open classroom';
+$string['classroom_browse_recordings'] = 'Browse recordings';
+$string['classroom_hidden_count'] = '{$a} hidden from students';
+$string['classroom_timezone'] = 'Time zone: {$a}';
+$string['classroom_recordings_after'] = 'Recordings will appear here after each class.';
+$string['classroom_subtitle'] = 'Follow your classes and review at your own pace.';
+$string['classroom_information'] = 'Additional classroom information';
+$string['classroom_access_before'] = 'Access opens 30 minutes before class';
+$string['classroom_hidden_recording'] = 'Hidden from students';
+$string['classroom_recordings_title'] = 'Recorded classes';
+$string['classroom_recordings_pending'] = 'Your classes, ready to revisit';
+$string['classroom_recordings_ready'] = 'Browse your recordings and revisit the topics you want to review.';
+$string['classroom_dateformat'] = '%A, %B %d';
+$string['classroom_summary_available'] = 'Summary available';
+$string['classroom_filter_topic'] = 'Topic';
+$string['classroom_schedule_hint'] = 'Upcoming sessions and class times';
+$string['classroom_information_hint'] = 'Instructions and links from your teaching team';
+
+// Recording hub presentation.
+$string['hub_recorded_lesson'] = 'Recorded lesson';
+$string['hub_manage_lesson'] = 'Manage lesson';
+$string['hub_study_heading'] = 'Lesson study resources';
+$string['hub_study_kicker'] = 'Your review at a glance';
+$string['hub_summary_heading'] = 'What we covered';
+$string['hub_keypoints_heading'] = 'Key ideas to remember';
+
+$string['chapter_seek_play'] = 'Selected time: {$a}. If the video does not start automatically, press ▶ to play from this point.';

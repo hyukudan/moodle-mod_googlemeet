@@ -65,6 +65,37 @@ class client_test_fake_drive_service {
     }
 }
 
+/** Drive fixture: an old root exists, but the new video lives under a recurring folder. */
+class client_nested_recording_test_client extends client {
+    public array $videoqueries = [];
+
+    public function check_login() {
+        return true;
+    }
+
+    protected function get_user_oauth_client() {
+        return new \curl();
+    }
+
+    protected function list_all_pages($service, array $params): array {
+        if (strpos($params['q'], 'application/vnd.google-apps.folder') !== false) {
+            return [(object)['id' => 'old-recordings-folder']];
+        }
+        $this->videoqueries[] = $params['q'];
+        // Drive does not match a nested file against the old folder's parent predicate.
+        if (strpos($params['q'], 'parents') !== false) {
+            return [];
+        }
+        return [(object)[
+            'id' => 'nested-csif-video',
+            'name' => 'Curso Auxiliar Administrativo CAIB CSIF - 2026/11/17 - Recording',
+            'permissionIds' => [], 'createdTime' => '2026-11-17T19:30:53Z',
+            'videoMediaMetadata' => (object)['durationMillis' => '7158499'],
+            'webViewLink' => 'https://drive.google.com/file/d/nested-csif-video/view',
+        ]];
+    }
+}
+
 /**
  * Fake core\oauth2\client counting userinfo requests (PERF-01 cache tests).
  */
@@ -121,6 +152,28 @@ class client_test extends \advanced_testcase {
     private function make_client(): client_testable_client {
         $reflection = new \ReflectionClass(client_testable_client::class);
         return $reflection->newInstanceWithoutConstructor();
+    }
+
+    /** A legacy recordings folder must not prevent importing a new nested recording. */
+    public function test_sync_imports_nested_recording_when_legacy_folder_also_exists(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $gm = $this->getDataGenerator()->create_module('googlemeet', [
+            'course' => $course->id, 'name' => 'Clases en directo y grabadas',
+            'url' => 'https://meet.google.com/abc-defg-hij', 'recordingfilter' => 'CSIF',
+        ]);
+        $reflection = new \ReflectionClass(client_nested_recording_test_client::class);
+        $client = $reflection->newInstanceWithoutConstructor();
+        $stats = $client->syncrecordings($gm, true, true);
+        $this->assertSame(1, $stats['inserted']);
+        $this->assertSame(1, $stats['found']);
+        $this->assertTrue($DB->record_exists('googlemeet_recordings', [
+            'googlemeetid' => $gm->id, 'recordingid' => 'nested-csif-video', 'deleted' => 0,
+        ]));
+        $this->assertStringContainsString('"me" in owners', $client->videoqueries[0]);
+        $this->assertStringContainsString('trashed = false', $client->videoqueries[0]);
     }
 
     /**

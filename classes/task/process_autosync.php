@@ -288,13 +288,10 @@ class process_autosync extends \core\task\scheduled_task {
             foreach ($events as $ev) {
                 $newattempts = (int) $ev->syncattempts + 1;
                 $outcome = $this->classify_outcome(
-                    $loggedin,
+                    self::has_session_recording($googlemeetid, (int)$ev->eventdate, (int)$ev->duration),
                     $exception,
-                    $stats,
                     $identitymissing,
-                    $authfailure,
-                    $ev,
-                    (int) $ev->syncattempts
+                    $authfailure
                 );
 
                 if ($outcome === 'success' || $outcome === 'permanent') {
@@ -354,49 +351,64 @@ class process_autosync extends \core\task\scheduled_task {
     }
 
     /**
+     * Match an imported recording to a session using Drive's file creation time.
+     *
+     * Drive can create the file after the session finishes. Allow up to one day
+     * for that delay and end the window when the next session starts.
+     *
+     * @param int $googlemeetid Activity instance ID.
+     * @param int $start Scheduled session start.
+     * @param int $duration Scheduled duration in seconds.
+     * @return bool Whether a recording exists for this session.
+     */
+    private static function has_session_recording(int $googlemeetid, int $start, int $duration): bool {
+        global $DB;
+
+        $nextstart = (int)$DB->get_field_sql(
+            'SELECT COALESCE(MIN(eventdate), 0) FROM {googlemeet_events} WHERE googlemeetid = ? AND eventdate > ?',
+            [$googlemeetid, $start]
+        );
+        $deadline = $start + $duration + DAYSECS + 1;
+        if ($nextstart > 0) {
+            $deadline = min($deadline, $nextstart);
+        }
+
+        return $DB->record_exists_select(
+            'googlemeet_recordings',
+            'googlemeetid = ? AND deleted = 0 AND createdtime >= ? AND createdtime < ?',
+            [$googlemeetid, $start, $deadline]
+        );
+    }
+
+    /**
      * Decide what to do with a sync attempt.
      *
      * Policy: retry recoverable content-timing failures until maxsyncattempts is exhausted,
      * close without further retries on success or a permanent identity error, and keep
      * infrastructure failures open without consuming attempts.
-     *   - success       → the sync ran and brought in at least one recording
-     *                     (inserted, updated or restored > 0); the event is done.
+     *   - success       → a recording for this session is present in Moodle.
      *   - permanent     → a non-recoverable condition that retrying cannot fix: no creator
      *                     email recorded, or no active Moodle user for it. There is nobody
      *                     to authenticate as, so stop.
      *   - infra_failure → a recoverable platform/auth/API condition outside the event's
      *                     recording lifecycle; keep the event open and retry later without
      *                     consuming its bounded attempts.
-     *   - retry         → the sync ran but Drive has no recordings yet (Google may still
-     *                     be processing them). The attempt cap in process_activity()
-     *                     bounds these retries.
+     *   - retry         → no matching recording yet, or the creator has never linked Google.
      *
-     * @param bool $loggedin True iff client->check_login() succeeded for the creator.
-     *                       False covers: no creator email, no Moodle user, token revoked.
+     * @param bool $recordingfound Whether this session has an imported recording.
      * @param \Throwable|null $exception Set if syncrecordings() threw; null otherwise.
-     * @param array|null $stats ['inserted','updated','deleted','trashed','restored','found'] when sync ran;
-     *                          null if sync was skipped (e.g. not logged in).
      * @param bool $identitymissing True when there is no creator email or no Moodle user
      *                              for it (the only permanent, non-recoverable failures).
      * @param bool $authfailure True when a refresh token existed before check_login() but auth failed.
-     * @param \stdClass $event Has fields eventid, eventdate, duration, syncattempts.
-     * @param int $attemptsdone Attempts BEFORE this one (so this is attempt #attemptsdone+1).
      * @return string One of 'success', 'permanent', 'infra_failure', 'retry'.
      */
     private function classify_outcome(
-        bool $loggedin,
+        bool $recordingfound,
         ?\Throwable $exception,
-        ?array $stats,
         bool $identitymissing,
-        bool $authfailure,
-        \stdClass $event,
-        int $attemptsdone
+        bool $authfailure
     ): string {
-        // Got what we came for: at least one recording landed in the DB.
-        if (is_array($stats)
-            && ((int) ($stats['inserted'] ?? 0) > 0
-                || (int) ($stats['updated'] ?? 0) > 0
-                || (int) ($stats['restored'] ?? 0) > 0)) {
+        if ($recordingfound) {
             return 'success';
         }
 
@@ -413,8 +425,7 @@ class process_autosync extends \core\task\scheduled_task {
             return 'infra_failure';
         }
 
-        // Everything else is a bounded retry: missing first-time token, or the sync ran but
-        // found no recordings yet.
+        // Everything else is a bounded retry.
         return 'retry';
     }
 
@@ -542,16 +553,16 @@ class process_autosync extends \core\task\scheduled_task {
             $status = sync_log::STATUS_SUCCESS;
         }
 
-        if ($exception !== null) {
+        if ($status === sync_log::STATUS_SUCCESS) {
+            $reason = '';
+        } else if ($exception !== null) {
             $reason = $exception->getMessage();
         } else if ($identitymissing) {
             $reason = 'creator account missing';
         } else if ($authfailure || !$loggedin) {
             $reason = 'creator not linked to Google (token missing/revoked)';
-        } else if ($status !== sync_log::STATUS_SUCCESS) {
-            $reason = 'no recordings found in Drive yet';
         } else {
-            $reason = '';
+            $reason = 'no matching recording for one or more sessions';
         }
 
         $parts = [];

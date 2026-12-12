@@ -124,6 +124,7 @@
     <input type="hidden" name="rorder" value="{{#isorderdesc}}DESC{{/isorderdesc}}{{#isorderasc}}ASC{{/isorderasc}}">
     {{#ispendingfilter}}<input type="hidden" name="rpending" value="1">{{/ispendingfilter}}
     <div class="googlemeet-filterbar-search">
+      <svg class="googlemeet-search-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       <label class="visually-hidden" for="googlemeet-rq">{{# str }} recordings_search_label, mod_googlemeet {{/ str }}</label>
       <input type="search" id="googlemeet-rq" name="rq" value="{{recordingquery}}" class="form-control form-control-sm" autocomplete="off"
              placeholder="{{#hascapability}}{{# str }} recordings_search_placeholder, mod_googlemeet {{/ str }}{{/hascapability}}{{^hascapability}}{{# str }} recordings_search_placeholder_student, mod_googlemeet {{/ str }}{{/hascapability}}">
@@ -131,13 +132,14 @@
     </div>
     <details class="googlemeet-filters-panel" open>
       <summary class="btn btn-outline-secondary btn-sm googlemeet-filters-summary">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/></svg>
         {{# str }} recordings_filters, mod_googlemeet {{/ str }}
         {{#activefiltercount}}<span class="badge rounded-pill bg-primary googlemeet-filters-count" aria-label="{{# str }} recordings_filters_active, mod_googlemeet, {{activefiltercount}} {{/ str }}">{{activefiltercount}}</span>{{/activefiltercount}}
       </summary>
       <div class="googlemeet-filters-body">
         {{#alltopics.0}}
         <div class="googlemeet-filters-group">
-          <label class="visually-hidden" for="googlemeet-topic-select">{{# str }} recordings_filter_all_topics, mod_googlemeet {{/ str }}</label>
+          <label class="googlemeet-filters-label" for="googlemeet-topic-select">{{# str }} classroom_filter_topic, mod_googlemeet {{/ str }}</label>
           <select name="topic" id="googlemeet-topic-select" class="form-select form-select-sm">
             <option value="">{{# str }} recordings_filter_all_topics, mod_googlemeet {{/ str }}</option>
             {{#alltopics}}<option value="{{text}}" {{#active}}selected{{/active}}>{{text}}</option>{{/alltopics}}
@@ -145,7 +147,7 @@
         </div>
         {{/alltopics.0}}
         <div class="googlemeet-filters-group googlemeet-recordings-controls">
-          <span class="googlemeet-filters-label small text-muted">{{# str }} recordings_sort_by, mod_googlemeet {{/ str }}:</span>
+          <span class="googlemeet-filters-label">{{# str }} recordings_sort_by, mod_googlemeet {{/ str }}</span>
           <div class="btn-group btn-group-sm googlemeet-sort-toggle" role="group" aria-label="{{# str }} recordings_sort_by, mod_googlemeet {{/ str }}">
             <a href="?id={{coursemoduleid}}&rorder=DESC&rpage=0&rq={{recordingquery}}&topic={{selectedtopic}}&rpending={{pendingparam}}"
                class="btn {{#isorderdesc}}btn-primary{{/isorderdesc}}{{^isorderdesc}}btn-outline-secondary{{/isorderdesc}}" {{#isorderdesc}}aria-current="true"{{/isorderdesc}}>
@@ -160,21 +162,21 @@
           </div>
         </div>
         <div class="googlemeet-filters-group googlemeet-recordings-controls">
-          <span class="googlemeet-filters-label small text-muted">{{# str }} recordings_view_label, mod_googlemeet {{/ str }}:</span>
+          <span class="googlemeet-filters-label">{{# str }} recordings_view_label, mod_googlemeet {{/ str }}</span>
           <div class="btn-group btn-group-sm googlemeet-view-toggle" role="radiogroup" aria-label="{{# str }} recordings_view_label, mod_googlemeet {{/ str }}">
             <a href="{{viewcardsurl}}" role="radio"
                class="btn {{#isviewcards}}btn-primary active{{/isviewcards}}{{^isviewcards}}btn-outline-secondary{{/isviewcards}}"
                aria-checked="{{#isviewcards}}true{{/isviewcards}}{{^isviewcards}}false{{/isviewcards}}"
                {{#isviewcards}}aria-current="true"{{/isviewcards}}
                aria-label="{{# str }} recordings_view_cards_aria, mod_googlemeet {{/ str }}">
-              {{# pix }} i/grades, core {{/ pix }} {{# str }} recordings_view_cards, mod_googlemeet {{/ str }}
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> {{# str }} recordings_view_cards, mod_googlemeet {{/ str }}
             </a>
             <a href="{{viewlisturl}}" role="radio"
                class="btn {{#isviewlist}}btn-primary active{{/isviewlist}}{{^isviewlist}}btn-outline-secondary{{/isviewlist}}"
                aria-checked="{{#isviewlist}}true{{/isviewlist}}{{^isviewlist}}false{{/isviewlist}}"
                {{#isviewlist}}aria-current="true"{{/isviewlist}}
                aria-label="{{# str }} recordings_view_list_aria, mod_googlemeet {{/ str }}">
-              {{# pix }} i/menu, core {{/ pix }} {{# str }} recordings_view_list, mod_googlemeet {{/ str }}
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></svg> {{# str }} recordings_view_list, mod_googlemeet {{/ str }}
             </a>
           </div>
         </div>
@@ -202,6 +204,7 @@
         {{#isviewcards}}
         <div id="googlemeet-recording-{{id}}" class="googlemeet-recording-card {{^visible}}googlemeet-recording-hidden{{/visible}} {{#hasai}}googlemeet-recording-has-ai{{/hasai}}" data-recordingid="{{id}}">
           <a href="{{huburl}}" class="googlemeet-card-media" title="{{originalname}}" aria-label="{{# str }} recording_play_aria, mod_googlemeet {{/ str }}: {{displayname}}">
+            {{#classroomcoverurl}}<img class="googlemeet-lesson-cover" src="{{classroomcoverurl}}" alt="" loading="lazy" decoding="async">{{/classroomcoverurl}}
             <span class="googlemeet-card-play" aria-hidden="true">{{# pix }} play, mod_googlemeet {{/ pix }}</span>
             <span class="googlemeet-card-date" aria-hidden="true">{{createddateshort}}</span>
             <span class="googlemeet-card-badges">
@@ -329,7 +332,11 @@
             the same teacher controls, so the shared full-width AI panel row below works
             identically (the toggle finds the panel by data-recordingid). }}
         <div id="googlemeet-recording-{{id}}" class="googlemeet-recording-listitem {{^visible}}googlemeet-recording-hidden{{/visible}} {{#hasai}}googlemeet-recording-has-ai{{/hasai}}" data-recordingid="{{id}}">
-          <div class="googlemeet-listitem-date" aria-hidden="true">{{createddateshort}}</div>
+          <a href="{{huburl}}" class="googlemeet-listitem-date googlemeet-listitem-preview" aria-label="{{# str }} recording_play_aria, mod_googlemeet {{/ str }}: {{displayname}}">
+            {{#classroomcoverurl}}<img class="googlemeet-lesson-cover" src="{{classroomcoverurl}}" alt="" loading="lazy" decoding="async">{{/classroomcoverurl}}
+            <span class="googlemeet-media-play" aria-hidden="true">▶</span>
+            <span class="googlemeet-preview-duration">{{duration}}</span>
+          </a>
           <div class="googlemeet-listitem-main">
             <div class="googlemeet-listitem-title googlemeet-card-title">
               <a href="{{huburl}}" class="recording-name-text" title="{{originalname}}" data-originalname="{{originalname}}">{{displayname}}</a>
@@ -339,6 +346,7 @@
               <span class="googlemeet-recording-date visually-hidden">{{createdtimeformatted}}</span>
             </div>
             <div class="googlemeet-listitem-meta googlemeet-card-meta">
+              <span class="googlemeet-listitem-createddate">{{createddateshort}}</span>
               <span class="googlemeet-listitem-duration">{{duration}}</span>
               {{#hasai}}<span class="googlemeet-ai-keypoints-count">{{aikeypointslabel}}</span>{{/hasai}}
               {{#haspublishedquestions}}<span class="googlemeet-lesson-test-badge">{{# str }} lesson_has_test, mod_googlemeet {{/ str }}</span>{{/haspublishedquestions}}
